@@ -1,6 +1,8 @@
-# Yo te hago la fila
+# Chao Fila!
 
-Sitio web del servicio "Yo te hago la fila": reserva de personas que hacen la fila por ti en conciertos y eventos en Chile. Construido con **Vite + React + TypeScript** y organizado con **Clean Architecture**. Se despliega en **Vercel**.
+_Tú al show. Nosotros a la fila._
+
+Sitio web de **Chao Fila!**, servicio de filas para conciertos, festivales y eventos en Santiago, Chile: reserva de personas que hacen la fila por ti. Construido con **Vite + React + TypeScript** y organizado con **Clean Architecture**. Se despliega en **Vercel**.
 
 ## Requisitos
 
@@ -59,9 +61,17 @@ Para cambiar el canal de reservas (por ejemplo, una API o un email), crea un nue
 
 - Tarifa nocturna de **$12.000/hr** (la captura solo muestra la diurna, $10.000/hr) y horario nocturno de 22:00 a 08:00.
 - Máximo 24 horas por reserva.
-- Número de WhatsApp, email y logo son placeholders.
+- Número de WhatsApp y email son placeholders (el Instagram `@chaofila.cl` viene del BrandKit).
 - Textos de las secciones Inicio, Servicio, Precios, Cómo funciona y Contacto son una primera versión.
 - Lista de recintos (`src/infrastructure/data/venues.ts`).
+
+## Identidad visual
+
+El diseño sigue el BrandKit de Chao Fila! (carpeta local `BrandKit/`, ignorada por git):
+
+- Paleta: Azul eléctrico `#2548F5`, Lima ácido `#E4FF38`, Rosa neón `#FF65B3`, Crema `#FFF6E9`, Negro `#171717`, Violeta `#8B65EF`, Naranjo `#FF8A35` (variables CSS en `src/presentation/styles/global.css`).
+- Tipografías: **Anton** (títulos) y **Montserrat** (textos), cargadas desde Google Fonts en `index.html`.
+- Logos, mascotas (El Ticket y El Gato) y elementos gráficos copiados en `src/presentation/assets/brand/`; favicon en `public/favicon.svg` (isotipo).
 
 ## Despliegue en Vercel
 

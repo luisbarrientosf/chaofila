@@ -13,7 +13,11 @@ export const container = {
   pricingPolicy,
   nightHoursLabel: NIGHT_HOURS_LABEL,
   venues: VENUES,
-  contact: { email: businessInfo.email, city: businessInfo.city },
+  contact: {
+    email: businessInfo.email,
+    instagram: businessInfo.instagram,
+    city: businessInfo.city,
+  },
   getQuote: new GetQuote(pricingPolicy),
   submitReservation: new SubmitReservation(pricingPolicy, whatsapp),
   askQuestion: new AskQuestion(whatsapp, businessInfo.defaultQuestion),

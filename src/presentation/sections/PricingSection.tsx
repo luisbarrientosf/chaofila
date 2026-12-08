@@ -1,6 +1,8 @@
 import { Check, Moon, Sun } from 'lucide-react'
 import { formatCLP } from '@/shared/format'
+import { mascots } from '../assets/brand'
 import { SectionHeader } from '../components/SectionHeader'
+import { TornEdge } from '../components/TornEdge'
 import { useContainer } from '../providers/ContainerContext'
 
 export function PricingSection() {
@@ -9,6 +11,7 @@ export function PricingSection() {
     {
       icon: Sun,
       name: 'Diurno',
+      tape: 'pink',
       rate: pricingPolicy.hourlyRates.day,
       detail: 'Filas durante el día',
       highlighted: true,
@@ -16,53 +19,66 @@ export function PricingSection() {
     {
       icon: Moon,
       name: 'Nocturno',
+      tape: 'violet',
       rate: pricingPolicy.hourlyRates.night,
       detail: `Filas de ${nightHoursLabel}`,
       highlighted: false,
     },
-  ]
+  ] as const
 
   return (
-    <section id="precios" className="section section--alt">
+    <section id="precios" className="section section--lime">
       <div className="container">
         <SectionHeader
-          eyebrow="Precios"
-          title="Pagas solo por las horas que necesitas"
-          subtitle={`Mínimo ${pricingPolicy.minHours} horas por reserva.`}
+          eyebrow="Tarifas"
+          title="Pagas solo las horas que necesitas"
+          subtitle={`Mínimo ${pricingPolicy.minHours} horas por reserva. Sin letra chica.`}
+          tape="cream"
         />
-        <div className="grid grid--2 pricing">
-          {plans.map(({ icon: Icon, name, rate, detail, highlighted }) => (
-            <article
-              key={name}
-              className={`card price-card${highlighted ? ' price-card--hl' : ''}`}
-            >
-              <header className="price-card__head">
-                <Icon size={20} aria-hidden="true" />
-                <h3>{name}</h3>
+        <div className="pricing">
+          {plans.map(({ icon: Icon, name, tape, rate, detail, highlighted }) => (
+            <article key={name} className="ticket-card">
+              <header className="ticket-card__head">
+                <h3 className={`tape tape--${tape}`}>
+                  <Icon size={20} aria-hidden="true" /> {name}
+                </h3>
+                <p className="ticket-card__price">
+                  {formatCLP(rate)}
+                  <span>/hora</span>
+                </p>
               </header>
-              <p className="price-card__price">
-                {formatCLP(rate)}
-                <span>/hora</span>
-              </p>
-              <ul className="price-card__list">
+              <ul className="ticket-card__list">
                 <li>
-                  <Check size={16} aria-hidden="true" /> {detail}
+                  <Check size={18} aria-hidden="true" /> {detail}
                 </li>
                 <li>
-                  <Check size={16} aria-hidden="true" /> Desde{' '}
+                  <Check size={18} aria-hidden="true" /> Desde{' '}
                   {formatCLP(rate * pricingPolicy.minHours)} ({pricingPolicy.minHours} h)
                 </li>
                 <li>
-                  <Check size={16} aria-hidden="true" /> Actualizaciones por WhatsApp
+                  <Check size={18} aria-hidden="true" /> Actualizaciones por WhatsApp
                 </li>
               </ul>
-              <a href="#reservar" className={`btn ${highlighted ? 'btn--primary' : 'btn--ghost'}`}>
+              <a
+                href="#reservar"
+                className={`btn btn--block ${highlighted ? 'btn--dark' : 'btn--light'}`}
+              >
                 Reservar
               </a>
             </article>
           ))}
         </div>
+        <img
+          className="pricing__mascot"
+          src={mascots.ticketCelebrando}
+          width="1204"
+          height="1044"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
       </div>
+      <TornEdge color="cream" />
     </section>
   )
 }

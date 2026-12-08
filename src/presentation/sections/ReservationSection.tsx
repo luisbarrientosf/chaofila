@@ -15,8 +15,10 @@ import { useState } from 'react'
 import { SCHEDULE_TYPES } from '@/domain'
 import { formatCLP } from '@/shared/format'
 import { SCHEDULE_LABELS, TICKET_LABELS } from '@/shared/labels'
+import { mascots } from '../assets/brand'
 import { Field } from '../components/Field'
 import { SectionHeader } from '../components/SectionHeader'
+import { TornEdge } from '../components/TornEdge'
 import { useReservationForm } from '../hooks/useReservationForm'
 import { useContainer } from '../providers/ContainerContext'
 
@@ -32,13 +34,25 @@ export function ReservationSection() {
   const describedBy = (name: keyof typeof errors) => (errors[name] ? `${name}-error` : undefined)
 
   return (
-    <section id="reservar" className="section">
+    <section id="reservar" className="section section--blue">
+      <div className="checker reservation__checker" aria-hidden="true" />
       <div className="container">
-        <SectionHeader
-          eyebrow="Reserva"
-          title="Reserva tu cupo"
-          subtitle="Completa tus datos y confirma por WhatsApp."
-        />
+        <div className="reservation__head">
+          <SectionHeader
+            eyebrow="Reserva"
+            title="Reserva tu fila"
+            subtitle="Completa tus datos y confirma por WhatsApp. Así de simple."
+          />
+          <img
+            className="reservation__mascot"
+            src={mascots.ticketConfirmando}
+            width="1050"
+            height="1051"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+          />
+        </div>
 
         <form className="reservation-form" onSubmit={handleSubmit} noValidate>
           <div className="form-grid">
@@ -274,6 +288,7 @@ export function ReservationSection() {
           </p>
         </form>
       </div>
+      <TornEdge color="pink" />
     </section>
   )
 }

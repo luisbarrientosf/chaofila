@@ -39,7 +39,7 @@ export function Navbar() {
             ))}
           </ul>
           <a href="#reservar" className="btn btn--primary btn--sm" onClick={close}>
-            Reservar cupo
+            Reservar mi fila
           </a>
         </div>
       </nav>

@@ -22,10 +22,10 @@ export const pricingPolicy: PricingPolicy = {
 export const NIGHT_HOURS_LABEL = '22:00 a 08:00'
 
 export const businessInfo = {
-  name: 'Yo te hago la fila',
+  name: 'Chao Fila!',
   whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER ?? '56900000000',
-  email: 'contacto@yotehagolafila.cl', // SUPUESTO: placeholder
-  instagram: 'yotehagolafila', // SUPUESTO: placeholder
+  email: 'contacto@chaofila.cl', // SUPUESTO: placeholder (dominio chaofila.cl según el BrandKit)
+  instagram: 'chaofila.cl', // Cuenta @chaofila.cl según las piezas del BrandKit
   city: 'Santiago, Chile',
   defaultQuestion: '¡Hola! Tengo una duda sobre el servicio de hacer la fila.',
 } as const
