@@ -1,0 +1,28 @@
+import type { TicketStatus } from './Reservation'
+import type { ScheduleType } from './ScheduleType'
+
+export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled'
+
+/** Reserva guardada en el backend, tal como la ve el panel. */
+export interface ReservationRecord {
+  readonly id: string
+  readonly firstName: string
+  readonly lastName: string
+  readonly phone: string
+  readonly eventName: string
+  readonly venue: string
+  /** Fecha del evento `YYYY-MM-DD`, o `null` si el cliente no la indicó. */
+  readonly eventDate: string | null
+  /** Hora de llegada `HH:mm`, o `null`. */
+  readonly arrivalTime: string | null
+  readonly ticketStatus: TicketStatus
+  readonly ticketLocation: string
+  readonly scheduleType: ScheduleType
+  readonly hours: number
+  readonly hourlyRate: number
+  readonly total: number
+  readonly message: string
+  readonly status: ReservationStatus
+  /** Fecha y hora de creación (ISO 8601). */
+  readonly createdAt: string
+}
