@@ -1,0 +1,115 @@
+/**
+ * Tests e2e contra una base de datos real (usa DATABASE_URL de .env).
+ * Usa una base local o de pruebas: crea y borra sus propios registros.
+ */
+import 'dotenv/config';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { setupApp } from '../src/app.setup.js';
+import { hashPassword } from '../src/auth/password.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+
+const ADMIN = {
+  email: 'e2e-admin@chaofila.test',
+  password: 'e2e-password-123',
+};
+const EVENT_NAME = 'E2E Test Fest';
+
+const validReservation = {
+  firstName: 'Ana',
+  lastName: 'Pérez',
+  phone: '+56 9 1234 5678',
+  eventName: EVENT_NAME,
+  venue: 'Movistar Arena',
+  eventDate: '2099-03-20',
+  arrivalTime: '07:30',
+  ticketStatus: 'has-ticket',
+  ticketLocation: '',
+  scheduleType: 'night',
+  hours: 5,
+  message: '',
+};
+
+describe('API (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    setupApp(app);
+    await app.init();
+
+    prisma = app.get(PrismaService);
+    await prisma.adminUser.upsert({
+      where: { email: ADMIN.email },
+      create: {
+        email: ADMIN.email,
+        passwordHash: await hashPassword(ADMIN.password),
+      },
+      update: { passwordHash: await hashPassword(ADMIN.password) },
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.reservation.deleteMany({ where: { eventName: EVENT_NAME } });
+    await prisma.adminUser.deleteMany({ where: { email: ADMIN.email } });
+    await app.close();
+  });
+
+  it('GET /api/health', () =>
+    request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200, { status: 'ok', database: 'up' }));
+
+  it('POST /api/reservations guarda la reserva y calcula el total en el servidor', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/reservations')
+      .send(validReservation)
+      .expect(201);
+    expect(res.body).toMatchObject({
+      eventDate: '2099-03-20',
+      scheduleType: 'night',
+      hourlyRate: 12_000,
+      total: 60_000,
+      status: 'pending',
+    });
+  });
+
+  it('POST /api/reservations rechaza datos inválidos', () =>
+    request(app.getHttpServer())
+      .post('/api/reservations')
+      .send({ ...validReservation, hours: 1, phone: 'abc' })
+      .expect(400));
+
+  it('GET /api/reservations exige sesión', () =>
+    request(app.getHttpServer()).get('/api/reservations').expect(401));
+
+  it('login + GET /api/reservations lista las reservas', async () => {
+    await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: ADMIN.email, password: 'incorrecta' })
+      .expect(401);
+
+    const login = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send(ADMIN)
+      .expect(200);
+    const token = login.body.accessToken as string;
+
+    const list = await request(app.getHttpServer())
+      .get('/api/reservations?from=2099-03-01&to=2099-03-31')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(list.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ eventName: EVENT_NAME }),
+      ]),
+    );
+  });
+});
