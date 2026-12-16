@@ -12,6 +12,7 @@ export const TICKET_LABELS: Record<TicketStatus, string> = {
 
 export const STATUS_LABELS: Record<ReservationStatus, string> = {
   pending: 'Pendiente',
-  confirmed: 'Confirmada',
-  cancelled: 'Cancelada',
+  'deposit-paid': 'Abonado',
+  paid: 'Pagado',
+  cancelled: 'Cancelado',
 }

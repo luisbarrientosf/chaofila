@@ -18,6 +18,7 @@ export function buildReservationMessage({ request, quote }: Reservation): string
       `*Ubicación de la entrada:* ${request.ticketLocation.trim()}`,
     `*Horario:* ${SCHEDULE_LABELS[quote.scheduleType]} (${formatCLP(quote.hourlyRate)}/hr)`,
     `*Horas:* ${quote.hours}`,
+    `*Personas:* ${quote.people}`,
     `*Valor total:* ${formatCLP(quote.total)}`,
     !!request.message.trim() && `\n*Mensaje:* ${request.message.trim()}`,
   ]

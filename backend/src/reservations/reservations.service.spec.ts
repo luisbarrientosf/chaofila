@@ -45,7 +45,7 @@ describe('ReservationsService', () => {
 
   it('guarda la reserva con el total calculado por el servidor', async () => {
     const view = await service.create(
-      dto({ scheduleType: 'night', hours: 5 }),
+      dto({ scheduleType: 'night', hours: 5, people: 2 }),
       now,
     );
     expect(create).toHaveBeenCalledOnce();
@@ -53,7 +53,8 @@ describe('ReservationsService', () => {
       scheduleType: 'NIGHT',
       ticketStatus: 'NO_TICKET',
       hourlyRate: 12_000,
-      total: 60_000,
+      people: 2,
+      total: 120_000,
       arrivalTime: null,
     });
     expect(view).toMatchObject({ eventDate: '2027-01-10', status: 'pending' });

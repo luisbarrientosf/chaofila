@@ -7,6 +7,8 @@ const policy: PricingPolicy = {
   hourlyRates: { day: 10_000, night: 12_000 },
   minHours: 3,
   maxHours: 24,
+  minPeople: 1,
+  maxPeople: 20,
 }
 const today = new Date(2026, 11, 8)
 
@@ -22,6 +24,7 @@ const valid: ReservationRequest = {
   ticketLocation: 'Cancha',
   scheduleType: 'day',
   hours: 3,
+  people: 1,
   message: '',
 }
 

@@ -1,4 +1,27 @@
-import type { Reservation } from '../generated/prisma/client.js';
+import type {
+  Reservation,
+  ReservationStatus,
+} from '../generated/prisma/client.js';
+
+/** Estados tal como los expone la API. */
+export const RESERVATION_STATUSES = [
+  'pending',
+  'deposit-paid',
+  'paid',
+  'cancelled',
+] as const;
+export type ReservationStatusView = (typeof RESERVATION_STATUSES)[number];
+
+const STATUS_TO_VIEW: Record<ReservationStatus, ReservationStatusView> = {
+  PENDING: 'pending',
+  DEPOSIT_PAID: 'deposit-paid',
+  PAID: 'paid',
+  CANCELLED: 'cancelled',
+};
+
+export const STATUS_FROM_VIEW = Object.fromEntries(
+  Object.entries(STATUS_TO_VIEW).map(([db, view]) => [view, db]),
+) as Record<ReservationStatusView, ReservationStatus>;
 
 /** Representación pública de una reserva (enums en minúscula, fechas ISO). */
 export interface ReservationView {
@@ -14,10 +37,11 @@ export interface ReservationView {
   ticketLocation: string;
   scheduleType: 'day' | 'night';
   hours: number;
+  people: number;
   hourlyRate: number;
   total: number;
   message: string;
-  status: 'pending' | 'confirmed' | 'cancelled';
+  status: ReservationStatusView;
   createdAt: string;
 }
 
@@ -35,10 +59,11 @@ export function toReservationView(r: Reservation): ReservationView {
     ticketLocation: r.ticketLocation,
     scheduleType: r.scheduleType === 'NIGHT' ? 'night' : 'day',
     hours: r.hours,
+    people: r.people,
     hourlyRate: r.hourlyRate,
     total: r.total,
     message: r.message,
-    status: r.status.toLowerCase() as ReservationView['status'],
+    status: STATUS_TO_VIEW[r.status],
     createdAt: r.createdAt.toISOString(),
   };
 }

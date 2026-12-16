@@ -1,7 +1,18 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
+import { UpdateReservationStatusDto } from './dto/update-status.dto.js';
 import { ListReservationsQuery } from './dto/list-reservations.query.js';
 import type { ReservationView } from './reservation.view.js';
 import { ReservationsService } from './reservations.service.js';
@@ -22,5 +33,15 @@ export class ReservationsController {
   @Get()
   list(@Query() query: ListReservationsQuery): Promise<ReservationView[]> {
     return this.reservations.list(query);
+  }
+
+  /** Protegido: cambio de estado desde el panel. */
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateReservationStatusDto,
+  ): Promise<ReservationView> {
+    return this.reservations.updateStatus(id, dto.status);
   }
 }

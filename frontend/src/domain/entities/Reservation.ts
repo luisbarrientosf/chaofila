@@ -18,6 +18,8 @@ export interface ReservationRequest {
   readonly ticketLocation: string
   readonly scheduleType: ScheduleType
   readonly hours: number
+  /** Cantidad de personas a las que se les hace la fila. */
+  readonly people: number
   readonly message: string
 }
 

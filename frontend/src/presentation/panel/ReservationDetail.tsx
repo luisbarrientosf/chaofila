@@ -1,18 +1,37 @@
 import { MessageCircle, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import type { ReservationRecord } from '@/domain'
+import { useEffect, useRef, useState } from 'react'
+import { RESERVATION_STATUSES, type ReservationRecord, type ReservationStatus } from '@/domain'
 import { formatCLP, formatDateTime, formatIsoDate, whatsappLink } from '@/shared/format'
-import { SCHEDULE_LABELS, TICKET_LABELS } from '@/shared/labels'
-import { StatusBadge } from './StatusBadge'
+import { SCHEDULE_LABELS, STATUS_LABELS, TICKET_LABELS } from '@/shared/labels'
 
 interface Props {
   reservation: ReservationRecord | null
   onClose(): void
+  onStatusChange(id: string, status: ReservationStatus): Promise<unknown>
 }
 
 /** Ficha de una reserva en un diálogo modal. */
-export function ReservationDetail({ reservation, onClose }: Props) {
+export function ReservationDetail({ reservation, onClose, onStatusChange }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [saving, setSaving] = useState(false)
+  // El error se guarda con el id de la reserva para no mostrarlo al abrir otra.
+  const [failure, setFailure] = useState<{ id: string; message: string } | null>(null)
+  const statusError = failure && failure.id === reservation?.id ? failure.message : null
+
+  const changeStatus = async (id: string, status: ReservationStatus) => {
+    setSaving(true)
+    setFailure(null)
+    try {
+      await onStatusChange(id, status)
+    } catch (err) {
+      setFailure({
+        id,
+        message: err instanceof Error ? err.message : 'No pudimos cambiar el estado',
+      })
+    } finally {
+      setSaving(false)
+    }
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -69,13 +88,35 @@ export function ReservationDetail({ reservation, onClose }: Props) {
             <dd>
               {SCHEDULE_LABELS[r.scheduleType]} · {r.hours} h × {formatCLP(r.hourlyRate)}
             </dd>
+            <dt>Personas</dt>
+            <dd>{r.people}</dd>
             <dt>Total</dt>
             <dd>
               <strong>{formatCLP(r.total)}</strong>
             </dd>
             <dt>Estado</dt>
             <dd>
-              <StatusBadge status={r.status} />
+              <label className="status-select">
+                <span className="visually-hidden">Cambiar estado</span>
+                <select
+                  className={`input select status-select__input status--${r.status}`}
+                  value={r.status}
+                  disabled={saving}
+                  onChange={(e) => void changeStatus(r.id, e.target.value as ReservationStatus)}
+                >
+                  {RESERVATION_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {STATUS_LABELS[status]}
+                    </option>
+                  ))}
+                </select>
+                {saving && <span className="status-select__saving">Guardando…</span>}
+              </label>
+              {statusError && (
+                <p className="status-select__error" role="alert">
+                  {statusError}
+                </p>
+              )}
             </dd>
             <dt>Recibida</dt>
             <dd>{formatDateTime(r.createdAt)}</dd>

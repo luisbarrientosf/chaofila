@@ -83,6 +83,13 @@ export class CreateReservationDto {
   })
   hours: number;
 
+  @IsInt()
+  @Min(PRICING_POLICY.minPeople, { message: 'Indica al menos 1 persona' })
+  @Max(PRICING_POLICY.maxPeople, {
+    message: `Máximo ${PRICING_POLICY.maxPeople} personas`,
+  })
+  people = 1;
+
   @Transform(trim)
   @IsString()
   @MaxLength(2000)

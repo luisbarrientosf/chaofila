@@ -1,6 +1,6 @@
 import { CalendarDays, LogOut, RefreshCw, Table } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import type { ReservationRecord } from '@/domain'
+import { RESERVATION_STATUSES, type ReservationStatus } from '@/domain'
 import { formatCLP } from '@/shared/format'
 import { Logo } from '../components/Logo'
 import { useAuth } from './AuthContext'
@@ -8,9 +8,13 @@ import { toIsoDate } from './calendar'
 import { ReservationDetail } from './ReservationDetail'
 import { ReservationsCalendar } from './ReservationsCalendar'
 import { ReservationsTable } from './ReservationsTable'
+import { StatusFilter } from './StatusFilter'
 import { useReservations } from './useReservations'
 
 type View = 'table' | 'calendar'
+
+/** Por defecto el panel muestra solo las reservas abonadas. */
+const DEFAULT_STATUSES: readonly ReservationStatus[] = ['deposit-paid']
 
 const VIEWS: { id: View; label: string; icon: typeof Table }[] = [
   { id: 'table', label: 'Tabla', icon: Table },
@@ -20,21 +24,49 @@ const VIEWS: { id: View; label: string; icon: typeof Table }[] = [
 /** Panel de administración: reservas recibidas en tabla y calendario. */
 export function PanelPage() {
   const { session, logout } = useAuth()
-  const { reservations, loading, error, reload } = useReservations()
+  const { reservations, loading, error, reload, updateStatus } = useReservations()
   const [view, setView] = useState<View>('table')
-  const [selected, setSelected] = useState<ReservationRecord | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [statuses, setStatuses] = useState<ReadonlySet<ReservationStatus>>(
+    () => new Set(DEFAULT_STATUSES),
+  )
+
+  const toggleStatus = (status: ReservationStatus) =>
+    setStatuses((prev) => {
+      const next = new Set(prev)
+      if (next.has(status)) next.delete(status)
+      else next.add(status)
+      return next
+    })
+
+  const counts = useMemo(() => {
+    const result = Object.fromEntries(RESERVATION_STATUSES.map((s) => [s, 0])) as Record<
+      ReservationStatus,
+      number
+    >
+    for (const r of reservations) result[r.status] += 1
+    return result
+  }, [reservations])
+
+  const visible = useMemo(
+    () => reservations.filter((r) => statuses.has(r.status)),
+    [reservations, statuses],
+  )
+
+  // Se busca por id para que el modal refleje los cambios de estado.
+  const selected = reservations.find((r) => r.id === selectedId) ?? null
 
   const stats = useMemo(() => {
     const today = toIsoDate(new Date())
-    const upcoming = reservations.filter(
+    const upcoming = visible.filter(
       (r) => r.status !== 'cancelled' && r.eventDate !== null && r.eventDate >= today,
     )
     return {
-      total: reservations.length,
+      total: visible.length,
       upcoming: upcoming.length,
       upcomingAmount: upcoming.reduce((sum, r) => sum + r.total, 0),
     }
-  }, [reservations])
+  }, [visible])
 
   return (
     <div className="panel">
@@ -69,7 +101,7 @@ export function PanelPage() {
 
         <section className="panel-stats" aria-label="Resumen">
           <div className="stat">
-            <span className="stat__label">Reservas totales</span>
+            <span className="stat__label">Reservas filtradas</span>
             <span className="stat__value">{stats.total}</span>
           </div>
           <div className="stat">
@@ -99,6 +131,8 @@ export function PanelPage() {
           ))}
         </div>
 
+        <StatusFilter selected={statuses} counts={counts} onToggle={toggleStatus} />
+
         {error && (
           <p className="panel-error" role="alert">
             {error}
@@ -110,15 +144,19 @@ export function PanelPage() {
         ) : (
           <div id={`view-${view}`} role="tabpanel" aria-labelledby={`tab-${view}`}>
             {view === 'table' ? (
-              <ReservationsTable reservations={reservations} onSelect={setSelected} />
+              <ReservationsTable reservations={visible} onSelect={(r) => setSelectedId(r.id)} />
             ) : (
-              <ReservationsCalendar reservations={reservations} onSelect={setSelected} />
+              <ReservationsCalendar reservations={visible} onSelect={(r) => setSelectedId(r.id)} />
             )}
           </div>
         )}
       </main>
 
-      <ReservationDetail reservation={selected} onClose={() => setSelected(null)} />
+      <ReservationDetail
+        reservation={selected}
+        onClose={() => setSelectedId(null)}
+        onStatusChange={updateStatus}
+      />
     </div>
   )
 }

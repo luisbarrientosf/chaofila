@@ -32,7 +32,7 @@ export class SubmitReservation {
 
     const reservation: Reservation = {
       request,
-      quote: calculateQuote(request.scheduleType, request.hours, this.policy),
+      quote: calculateQuote(request.scheduleType, request.hours, request.people, this.policy),
     }
     await this.gateway.send(reservation)
     return reservation

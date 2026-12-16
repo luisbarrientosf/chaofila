@@ -1,9 +1,19 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client.js';
 import { calculateQuote } from '../pricing/pricing.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateReservationDto } from './dto/create-reservation.dto.js';
 import type { ListReservationsQuery } from './dto/list-reservations.query.js';
-import { toReservationView, type ReservationView } from './reservation.view.js';
+import {
+  STATUS_FROM_VIEW,
+  toReservationView,
+  type ReservationStatusView,
+  type ReservationView,
+} from './reservation.view.js';
 
 const BUSINESS_TIME_ZONE = 'America/Santiago';
 const MAX_RESULTS = 2000;
@@ -36,7 +46,7 @@ export class ReservationsService {
       }
     }
 
-    const quote = calculateQuote(dto.scheduleType, dto.hours);
+    const quote = calculateQuote(dto.scheduleType, dto.hours, dto.people);
     const created = await this.prisma.reservation.create({
       data: {
         firstName: dto.firstName,
@@ -51,6 +61,7 @@ export class ReservationsService {
         ticketLocation: dto.ticketLocation,
         scheduleType: dto.scheduleType === 'night' ? 'NIGHT' : 'DAY',
         hours: quote.hours,
+        people: quote.people,
         hourlyRate: quote.hourlyRate,
         total: quote.total,
         message: dto.message,
@@ -76,5 +87,26 @@ export class ReservationsService {
       take: MAX_RESULTS,
     });
     return rows.map(toReservationView);
+  }
+
+  async updateStatus(
+    id: string,
+    status: ReservationStatusView,
+  ): Promise<ReservationView> {
+    try {
+      const updated = await this.prisma.reservation.update({
+        where: { id },
+        data: { status: STATUS_FROM_VIEW[status] },
+      });
+      return toReservationView(updated);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Reserva no encontrada');
+      }
+      throw error;
+    }
   }
 }

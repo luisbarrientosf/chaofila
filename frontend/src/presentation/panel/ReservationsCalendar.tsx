@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ReservationRecord } from '@/domain'
 import { formatIsoDate } from '@/shared/format'
+import { StatusBadge } from './StatusBadge'
 import { groupByEventDate, monthGrid, monthLabel, toIsoDate, WEEKDAYS } from './calendar'
 
 interface Props {
@@ -103,7 +104,7 @@ export function ReservationsCalendar({ reservations, onSelect }: Props) {
                         <li key={r.id}>
                           <button
                             type="button"
-                            className={`calendar__chip calendar__chip--${r.scheduleType}`}
+                            className={`calendar__chip status--${r.status}`}
                             onClick={() => onSelect(r)}
                             title={`${r.arrivalTime ?? ''} ${r.eventName} · ${r.firstName} ${r.lastName}`}
                           >
@@ -144,8 +145,10 @@ export function ReservationsCalendar({ reservations, onSelect }: Props) {
                   <span>
                     <strong>{r.eventName}</strong>
                     <br />
-                    {r.firstName} {r.lastName} · {r.hours} h
+                    {r.firstName} {r.lastName} · {r.hours} h · {r.people}{' '}
+                    {r.people === 1 ? 'persona' : 'personas'}
                   </span>
+                  <StatusBadge status={r.status} />
                 </button>
               </li>
             ))}

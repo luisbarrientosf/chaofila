@@ -38,6 +38,12 @@ export function validateReservation(
     errors.hours = `Máximo ${policy.maxHours} horas`
   }
 
+  if (!Number.isInteger(request.people) || request.people < policy.minPeople) {
+    errors.people = `Mínimo ${policy.minPeople} persona${policy.minPeople === 1 ? '' : 's'}`
+  } else if (request.people > policy.maxPeople) {
+    errors.people = `Máximo ${policy.maxPeople} personas`
+  }
+
   return errors
 }
 

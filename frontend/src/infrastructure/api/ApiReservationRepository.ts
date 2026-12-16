@@ -1,8 +1,8 @@
 import type { ReservationRepository } from '@/application'
-import type { ReservationRecord } from '@/domain'
+import type { ReservationRecord, ReservationStatus } from '@/domain'
 import type { HttpClient } from './httpClient'
 
-/** Lee las reservas del backend (GET /reservations, requiere token). */
+/** Reservas del backend (GET /reservations y PATCH /reservations/:id/status, requieren token). */
 export class ApiReservationRepository implements ReservationRepository {
   private readonly http: HttpClient
 
@@ -12,5 +12,13 @@ export class ApiReservationRepository implements ReservationRepository {
 
   list(accessToken: string): Promise<ReservationRecord[]> {
     return this.http.request<ReservationRecord[]>('/reservations', { accessToken })
+  }
+
+  updateStatus(accessToken: string, id: string, status: ReservationStatus) {
+    return this.http.request<ReservationRecord>(`/reservations/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: { status },
+      accessToken,
+    })
   }
 }

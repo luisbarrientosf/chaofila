@@ -10,6 +10,7 @@ import {
   Ticket,
   Timer,
   User,
+  Users,
 } from 'lucide-react'
 import { useState } from 'react'
 import { SCHEDULE_TYPES } from '@/domain'
@@ -249,6 +250,28 @@ export function ReservationSection() {
                 aria-describedby={describedBy('hours')}
               />
             </Field>
+            <Field
+              id="people"
+              label="Cantidad de personas"
+              hint={`(máx. ${pricingPolicy.maxPeople})`}
+              icon={Users}
+              error={errors.people}
+            >
+              <input
+                id="people"
+                name="people"
+                type="number"
+                inputMode="numeric"
+                className="input"
+                min={pricingPolicy.minPeople}
+                max={pricingPolicy.maxPeople}
+                step={1}
+                value={values.people}
+                onChange={handleChange}
+                aria-invalid={!!errors.people}
+                aria-describedby={describedBy('people')}
+              />
+            </Field>
           </div>
 
           <div className="quote" aria-live="polite">
@@ -256,7 +279,8 @@ export function ReservationSection() {
             <strong className="quote__total">{formatCLP(quote.total)}</strong>
             <span className="quote__detail">
               {quote.hours}h x {formatCLP(quote.hourlyRate)}/hr (
-              {SCHEDULE_LABELS[quote.scheduleType].toLowerCase()})
+              {SCHEDULE_LABELS[quote.scheduleType].toLowerCase()}) x {quote.people}{' '}
+              {quote.people === 1 ? 'persona' : 'personas'}
             </span>
           </div>
 

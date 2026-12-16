@@ -3,9 +3,8 @@ import { useMemo, useState } from 'react'
 import type { ReservationRecord } from '@/domain'
 import { formatCLP, formatDateTime, formatIsoDate } from '@/shared/format'
 import { SCHEDULE_LABELS } from '@/shared/labels'
+import { compareReservations, type SortKey } from './sorting'
 import { StatusBadge } from './StatusBadge'
-
-type SortKey = 'createdAt' | 'eventDate'
 
 interface Props {
   reservations: readonly ReservationRecord[]
@@ -18,16 +17,6 @@ function matches(r: ReservationRecord, query: string): boolean {
   return haystack.toLocaleLowerCase('es').includes(query)
 }
 
-function compare(sort: SortKey) {
-  return (a: ReservationRecord, b: ReservationRecord) => {
-    if (sort === 'createdAt') return b.createdAt.localeCompare(a.createdAt)
-    // Próximos eventos primero; las reservas sin fecha al final.
-    const ad = a.eventDate ?? '9999-99-99'
-    const bd = b.eventDate ?? '9999-99-99'
-    return ad.localeCompare(bd) || (a.arrivalTime ?? '').localeCompare(b.arrivalTime ?? '')
-  }
-}
-
 /** Vista de tabla: búsqueda, orden y fila clickeable para ver el detalle. */
 export function ReservationsTable({ reservations, onSelect }: Props) {
   const [query, setQuery] = useState('')
@@ -35,7 +24,7 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
 
   const rows = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('es')
-    return reservations.filter((r) => matches(r, q)).sort(compare(sort))
+    return reservations.filter((r) => matches(r, q)).sort(compareReservations(sort))
   }, [reservations, query, sort])
 
   return (
@@ -61,6 +50,7 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
           >
             <option value="createdAt">Más recientes</option>
             <option value="eventDate">Fecha del evento</option>
+            <option value="name">Nombre del cliente</option>
           </select>
         </label>
       </div>
@@ -68,7 +58,7 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
       {rows.length === 0 ? (
         <p className="panel-empty">
           {reservations.length === 0
-            ? 'Aún no hay reservas.'
+            ? 'No hay reservas con los estados seleccionados.'
             : 'Ninguna reserva coincide con la búsqueda.'}
         </p>
       ) : (
@@ -85,6 +75,9 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
                 <th scope="col">Horario</th>
                 <th scope="col" className="num">
                   Horas
+                </th>
+                <th scope="col" className="num">
+                  Personas
                 </th>
                 <th scope="col" className="num">
                   Total
@@ -110,6 +103,7 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
                   <td>{r.venue || '—'}</td>
                   <td>{SCHEDULE_LABELS[r.scheduleType]}</td>
                   <td className="num">{r.hours}</td>
+                  <td className="num">{r.people}</td>
                   <td className="num nowrap">{formatCLP(r.total)}</td>
                   <td>
                     <StatusBadge status={r.status} />

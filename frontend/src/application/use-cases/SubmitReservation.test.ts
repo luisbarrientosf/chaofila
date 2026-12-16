@@ -6,6 +6,8 @@ const policy: PricingPolicy = {
   hourlyRates: { day: 10_000, night: 12_000 },
   minHours: 3,
   maxHours: 24,
+  minPeople: 1,
+  maxPeople: 20,
 }
 const now = () => new Date(2026, 11, 8)
 
@@ -21,6 +23,7 @@ const request: ReservationRequest = {
   ticketLocation: '',
   scheduleType: 'night',
   hours: 4,
+  people: 1,
   message: '',
 }
 
@@ -30,6 +33,15 @@ describe('SubmitReservation', () => {
     const result = await new SubmitReservation(policy, gateway, now).execute(request)
     expect(result.quote.total).toBe(48_000)
     expect(gateway.send).toHaveBeenCalledWith(result)
+  })
+
+  it('multiplica el total por la cantidad de personas', async () => {
+    const gateway = { send: vi.fn().mockResolvedValue(undefined) }
+    const result = await new SubmitReservation(policy, gateway, now).execute({
+      ...request,
+      people: 3,
+    })
+    expect(result.quote.total).toBe(144_000)
   })
 
   it('no envía si la reserva es inválida', async () => {
