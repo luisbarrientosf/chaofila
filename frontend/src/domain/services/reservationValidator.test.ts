@@ -8,7 +8,7 @@ const policy: PricingPolicy = {
   minHours: 3,
   maxHours: 24,
   minPeople: 1,
-  maxPeople: 20,
+  maxPeople: 3,
 }
 const today = new Date(2026, 11, 8)
 

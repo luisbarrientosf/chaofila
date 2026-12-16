@@ -7,7 +7,7 @@ const policy: PricingPolicy = {
   minHours: 3,
   maxHours: 24,
   minPeople: 1,
-  maxPeople: 20,
+  maxPeople: 3,
 }
 
 describe('calculateQuote', () => {
@@ -45,7 +45,7 @@ describe('clampHours', () => {
 describe('clampPeople', () => {
   it('respeta los límites de personas', () => {
     expect(clampPeople(0, policy)).toBe(1)
-    expect(clampPeople(50, policy)).toBe(20)
+    expect(clampPeople(50, policy)).toBe(3)
     expect(clampPeople(Number.NaN, policy)).toBe(1)
   })
 })

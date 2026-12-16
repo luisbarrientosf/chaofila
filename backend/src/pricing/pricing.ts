@@ -9,7 +9,7 @@ export const PRICING_POLICY = {
   minHours: 3,
   maxHours: 24,
   minPeople: 1,
-  maxPeople: 20,
+  maxPeople: 3,
 } as const;
 
 export interface Quote {

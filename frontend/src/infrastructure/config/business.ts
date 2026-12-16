@@ -18,7 +18,7 @@ export const pricingPolicy: PricingPolicy = {
   minHours: 3,
   maxHours: 24,
   minPeople: 1,
-  maxPeople: 20, // SUPUESTO: tope por reserva (el backend valida el mismo límite)
+  maxPeople: 3, // El backend valida el mismo límite
 }
 
 export const NIGHT_HOURS_LABEL = '22:00 a 08:00'
