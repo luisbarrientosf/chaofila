@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateReservationDto } from './dto/create-reservation.dto.js';
 import type { CreateManualReservationDto } from './dto/create-manual-reservation.dto.js';
 import type { ListReservationsQuery } from './dto/list-reservations.query.js';
+import { clearsPayment, statusAfterPayment } from './payment-rules.js';
 import {
   STATUS_FROM_VIEW,
   toReservationView,
@@ -102,7 +103,10 @@ export class ReservationsService {
         total: quote.total,
         message: dto.message,
         amountPaid,
-        ...(options.status ? { status: STATUS_FROM_VIEW[options.status] } : {}),
+        status: statusAfterPayment(
+          STATUS_FROM_VIEW[options.status ?? 'pending'],
+          amountPaid,
+        ),
       },
     });
     return toReservationView(created);
@@ -133,7 +137,7 @@ export class ReservationsService {
   ): Promise<ReservationView> {
     const current = await this.prisma.reservation.findUnique({
       where: { id },
-      select: { total: true },
+      select: { total: true, status: true },
     });
     if (!current) throw new NotFoundException('Reserva no encontrada');
     if (amountPaid > current.total) {
@@ -143,7 +147,10 @@ export class ReservationsService {
     }
     const updated = await this.prisma.reservation.update({
       where: { id },
-      data: { amountPaid },
+      data: {
+        amountPaid,
+        status: statusAfterPayment(current.status, amountPaid),
+      },
     });
     return toReservationView(updated);
   }
@@ -155,7 +162,10 @@ export class ReservationsService {
     try {
       const updated = await this.prisma.reservation.update({
         where: { id },
-        data: { status: STATUS_FROM_VIEW[status] },
+        data: {
+          status: STATUS_FROM_VIEW[status],
+          ...(clearsPayment(STATUS_FROM_VIEW[status]) ? { amountPaid: 0 } : {}),
+        },
       });
       return toReservationView(updated);
     } catch (error) {

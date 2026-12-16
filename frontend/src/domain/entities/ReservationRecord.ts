@@ -5,6 +5,12 @@ import type { ScheduleType } from './ScheduleType'
 export const RESERVATION_STATUSES = ['pending', 'deposit-paid', 'paid', 'cancelled'] as const
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]
 
+/** Estados sin abono: al pasar a ellos el abono vuelve a 0 (regla también aplicada en el backend). */
+export const UNPAID_STATUSES: readonly ReservationStatus[] = ['pending', 'cancelled']
+
+/** Estados que cuentan como dinero comprometido: Abonado y Pagado. */
+export const COMMITTED_STATUSES: readonly ReservationStatus[] = ['deposit-paid', 'paid']
+
 /** Reserva guardada en el backend, tal como la ve el panel. */
 export interface ReservationRecord {
   readonly id: string
