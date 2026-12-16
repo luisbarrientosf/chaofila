@@ -183,21 +183,12 @@
 
 @media (max-width: 700px) {
   .panel-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   .stat {
-    padding: 0.7rem;
-  }
-
-  .stat__label {
-    font-size: 0.62rem;
-  }
-
-  .stat__value {
-    font-size: 1.15rem;
-    overflow-wrap: anywhere;
+    padding: 0.8rem 1rem;
   }
 }
 
@@ -233,10 +224,17 @@
 }
 
 /* ---------- Pestañas ---------- */
+.panel-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
 .view-tabs {
   display: inline-flex;
   gap: 0.4rem;
-  margin-bottom: 1rem;
   padding: 0.3rem;
   border: var(--border);
   border-radius: 999px;
@@ -295,11 +293,15 @@
 
 /* ---------- Filtro por estado ---------- */
 .status-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
   gap: 0.5rem;
   margin-bottom: 1rem;
+}
+
+.status-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .status-filter__label {
@@ -320,7 +322,7 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  opacity: 0.45;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .status-filter__chip--active {
@@ -328,8 +330,21 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-.status-filter__chip:hover {
+/* Desactivado: sin color de estado, para que se distinga también en mobile. */
+.status-filter__chip:not(.status-filter__chip--active) {
+  border-style: dashed;
+  background-color: var(--paper);
+  color: var(--ink-soft);
+  text-decoration: none;
   opacity: 1;
+}
+
+/* Solo con mouse: en pantallas táctiles el :hover queda pegado y un estado
+   desactivado se veía activo. */
+@media (hover: hover) {
+  .status-filter__chip:not(.status-filter__chip--active):hover {
+    opacity: 0.75;
+  }
 }
 
 .status-filter__count {
@@ -879,6 +894,11 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
+}
+
+.payment-form .btn {
+  flex-shrink: 0;
 }
 
 .payment-form__prefix {
@@ -886,6 +906,61 @@
 }
 
 .payment-form__input.input {
-  width: 9rem;
+  width: 7.5rem;
+  min-width: 0;
   height: 38px;
+  padding: 0 0.6rem;
+}
+
+@media (max-width: 600px) {
+  .payment-form__input.input {
+    width: 6rem;
+  }
+
+  .payment-form .btn {
+    padding-inline: 0.7rem;
+  }
+
+  .reservation-dialog,
+  .reservation-dialog--wide {
+    width: calc(100% - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+
+  .reservation-dialog__body {
+    padding: 1rem;
+  }
+
+  .reservation-dialog__head h2 {
+    font-size: 1.5rem;
+  }
+
+  .reservation-dialog .form-grid {
+    gap: 0.75rem;
+  }
+
+  .new-reservation__actions {
+    position: sticky;
+    bottom: -1rem;
+    margin: 0 -1rem -1rem;
+    padding: 0.75rem 1rem;
+    border-top: 2px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .new-reservation__actions .btn {
+    flex: 1;
+    padding-inline: 0.75rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .panel-toolbar__label {
+    display: none;
+  }
+
+  .view-tab {
+    padding-inline: 0.8rem;
+  }
 }

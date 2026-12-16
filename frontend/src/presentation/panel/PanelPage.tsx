@@ -91,15 +91,6 @@ export function PanelPage() {
             >
               <Plus size={16} aria-hidden="true" /> Nuevo pedido
             </button>
-            <button
-              type="button"
-              className="btn btn--light btn--sm"
-              onClick={() => void reload()}
-              disabled={loading}
-            >
-              <RefreshCw size={16} aria-hidden="true" className={loading ? 'spin' : undefined} />
-              Actualizar
-            </button>
           </div>
         </div>
 
@@ -118,21 +109,33 @@ export function PanelPage() {
           </div>
         </section>
 
-        <div className="view-tabs" role="tablist" aria-label="Vista">
-          {VIEWS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`tab-${id}`}
-              aria-selected={view === id}
-              aria-controls={`view-${id}`}
-              className={`view-tab${view === id ? ' view-tab--active' : ''}`}
-              onClick={() => setView(id)}
-            >
-              <Icon size={16} aria-hidden="true" /> {label}
-            </button>
-          ))}
+        <div className="panel-toolbar">
+          <div className="view-tabs" role="tablist" aria-label="Vista">
+            {VIEWS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`tab-${id}`}
+                aria-selected={view === id}
+                aria-controls={`view-${id}`}
+                className={`view-tab${view === id ? ' view-tab--active' : ''}`}
+                onClick={() => setView(id)}
+              >
+                <Icon size={16} aria-hidden="true" /> {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn btn--light btn--sm"
+            onClick={() => void reload()}
+            disabled={loading}
+            aria-label="Actualizar"
+          >
+            <RefreshCw size={16} aria-hidden="true" className={loading ? 'spin' : undefined} />
+            <span className="panel-toolbar__label">Actualizar</span>
+          </button>
         </div>
 
         <StatusFilter selected={statuses} counts={counts} onToggle={toggleStatus} />
