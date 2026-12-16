@@ -10,6 +10,7 @@ async function bootstrap() {
   const port = app
     .get<ConfigService<Env, true>>(ConfigService)
     .get('PORT', { infer: true });
-  await app.listen(port);
+  // 0.0.0.0: necesario en contenedores (Cloud Run inyecta PORT, normalmente 8080).
+  await app.listen(port, '0.0.0.0');
 }
 await bootstrap();

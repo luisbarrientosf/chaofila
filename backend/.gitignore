@@ -6,6 +6,7 @@ coverage
 .env
 .env.*
 !.env.example
+cloudrun.env.yaml
 
 # Cliente generado por Prisma (se crea con `npm install` / `npx prisma generate`)
 /src/generated/prisma

@@ -12,6 +12,8 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    url: process.env['DIRECT_URL'] ?? process.env['DATABASE_URL'],
+    // `||` (no `??`) para que una variable vacía en .env también use el respaldo.
+    // `prisma generate` no necesita URL; `migrate` sí (falla si ambas faltan).
+    url: process.env['DIRECT_URL'] || process.env['DATABASE_URL'] || undefined,
   },
 });

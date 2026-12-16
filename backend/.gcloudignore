@@ -1,0 +1,12 @@
+# Archivos que NO se suben a Cloud Build con `gcloud run deploy --source .`
+.gcloudignore
+.git
+.gitignore
+node_modules/
+dist/
+coverage/
+src/generated/
+.env
+.env.*
+cloudrun.env.yaml
+*.log
