@@ -16,15 +16,13 @@ import { useState } from 'react'
 import { SCHEDULE_TYPES } from '@/domain'
 import { formatCLP } from '@/shared/format'
 import { SCHEDULE_LABELS, TICKET_LABELS } from '@/shared/labels'
+import { HOURS, MINUTES } from '@/shared/time'
 import { mascots } from '../assets/brand'
 import { Field } from '../components/Field'
 import { SectionHeader } from '../components/SectionHeader'
 import { TornEdge } from '../components/TornEdge'
 import { useReservationForm } from '../hooks/useReservationForm'
 import { useContainer } from '../providers/ContainerContext'
-
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
-const MINUTES = ['00', '15', '30', '45']
 
 export function ReservationSection() {
   const { venues } = useContainer()
