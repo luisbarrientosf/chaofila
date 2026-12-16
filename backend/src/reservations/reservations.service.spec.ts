@@ -75,13 +75,21 @@ describe('ReservationsService', () => {
     const view = await service.createManual(
       Object.assign(dto({ eventDate: '2027-01-01' }), {
         status: 'deposit-paid' as const,
+        amountPaid: 10_000,
       }),
       now,
     );
     expect(create.mock.calls[0][0].data).toMatchObject({
       status: 'DEPOSIT_PAID',
+      amountPaid: 10_000,
     });
     expect(view.eventDate).toBe('2027-01-01');
+  });
+
+  it('rechaza un abono mayor al total', async () => {
+    await expect(
+      service.createManual(Object.assign(dto(), { amountPaid: 999_999 }), now),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('rechaza fechas que no existen', async () => {

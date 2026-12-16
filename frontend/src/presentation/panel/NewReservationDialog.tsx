@@ -12,6 +12,7 @@ import {
   Timer,
   User,
   Users,
+  Wallet,
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
@@ -26,6 +27,7 @@ import {
   type ScheduleType,
   type TicketStatus,
 } from '@/domain'
+import type { ManualReservationFields } from '@/application'
 import { formatCLP } from '@/shared/format'
 import { SCHEDULE_LABELS, STATUS_LABELS, TICKET_LABELS } from '@/shared/labels'
 import { Field } from '../components/Field'
@@ -34,7 +36,11 @@ import { useContainer } from '../providers/ContainerContext'
 interface Props {
   open: boolean
   onClose(): void
-  onCreate(request: ReservationRequest, status: ReservationStatus): Promise<ReservationRecord>
+  onCreate(
+    request: ReservationRequest,
+    status: ReservationStatus,
+    amountPaid: number,
+  ): Promise<ReservationRecord>
   onCreated(reservation: ReservationRecord): void
 }
 
@@ -53,6 +59,7 @@ interface Values {
   people: string
   message: string
   status: ReservationStatus
+  amountPaid: string
 }
 
 const initialValues = (minHours: number): Values => ({
@@ -70,9 +77,14 @@ const initialValues = (minHours: number): Values => ({
   people: '1',
   message: '',
   status: 'pending',
+  amountPaid: '0',
 })
 
-const toRequest = ({ status: _status, ...v }: Values): ReservationRequest => ({
+const toRequest = ({
+  status: _status,
+  amountPaid: _amountPaid,
+  ...v
+}: Values): ReservationRequest => ({
   ...v,
   hours: Number(v.hours),
   people: Number(v.people),
@@ -83,7 +95,7 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
   const { pricingPolicy, getQuote, venues } = useContainer()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [values, setValues] = useState(() => initialValues(pricingPolicy.minHours))
-  const [errors, setErrors] = useState<FieldErrors<ReservationRequest>>({})
+  const [errors, setErrors] = useState<FieldErrors<ManualReservationFields>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -119,12 +131,12 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
     setSaving(true)
     setFormError(null)
     try {
-      const created = await onCreate(toRequest(values), values.status)
+      const created = await onCreate(toRequest(values), values.status, Number(values.amountPaid))
       close()
       onCreated(created)
     } catch (err) {
       if (err instanceof ValidationError) {
-        setErrors(err.fieldErrors as FieldErrors<ReservationRequest>)
+        setErrors(err.fieldErrors as FieldErrors<ManualReservationFields>)
       } else {
         setFormError(err instanceof Error ? err.message : 'No pudimos guardar el pedido')
       }
@@ -133,7 +145,7 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
     }
   }
 
-  const input = (name: keyof ReservationRequest) => ({
+  const input = (name: keyof ManualReservationFields) => ({
     id: `new-${name}`,
     name,
     className: 'input',
@@ -277,6 +289,23 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
                 </option>
               ))}
             </select>
+          </Field>
+          <Field
+            id="new-amountPaid"
+            label="Monto abonado"
+            hint="(CLP)"
+            icon={Wallet}
+            error={errors.amountPaid}
+          >
+            <input
+              {...input('amountPaid')}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={quote.total}
+              step={1000}
+              value={values.amountPaid}
+            />
           </Field>
           <Field id="new-message" label="Notas" icon={MessageSquare} full>
             <textarea

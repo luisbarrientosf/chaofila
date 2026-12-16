@@ -1,4 +1,4 @@
-import { IsIn, IsOptional } from 'class-validator';
+import { IsIn, IsInt, IsOptional, Min } from 'class-validator';
 import {
   RESERVATION_STATUSES,
   type ReservationStatusView,
@@ -13,4 +13,10 @@ export class CreateManualReservationDto extends CreateReservationDto {
   @IsOptional()
   @IsIn(RESERVATION_STATUSES, { message: 'Estado inválido' })
   status?: ReservationStatusView;
+
+  /** Monto ya abonado (CLP); no puede superar el total. */
+  @IsOptional()
+  @IsInt()
+  @Min(0, { message: 'El monto abonado no puede ser negativo' })
+  amountPaid?: number;
 }

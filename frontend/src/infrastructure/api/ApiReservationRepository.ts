@@ -14,12 +14,24 @@ export class ApiReservationRepository implements ReservationRepository {
     return this.http.request<ReservationRecord[]>('/reservations', { accessToken })
   }
 
-  create(accessToken: string, request: ReservationRequest, status: ReservationStatus) {
+  create(
+    accessToken: string,
+    request: ReservationRequest,
+    status: ReservationStatus,
+    amountPaid: number,
+  ) {
     return this.http.request<ReservationRecord>('/reservations/manual', {
       method: 'POST',
-      body: { ...request, status },
+      body: { ...request, status, amountPaid },
       accessToken,
     })
+  }
+
+  updateAmountPaid(accessToken: string, id: string, amountPaid: number) {
+    return this.http.request<ReservationRecord>(
+      `/reservations/${encodeURIComponent(id)}/amount-paid`,
+      { method: 'PATCH', body: { amountPaid }, accessToken },
+    )
   }
 
   updateStatus(accessToken: string, id: string, status: ReservationStatus) {

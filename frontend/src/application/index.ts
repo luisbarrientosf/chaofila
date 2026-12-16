@@ -5,8 +5,12 @@ export type { ReservationRepository } from './ports/ReservationRepository'
 export type { SessionStore } from './ports/SessionStore'
 export { AdminAuth } from './use-cases/AdminAuth'
 export { AskQuestion } from './use-cases/AskQuestion'
-export { CreateManualReservation } from './use-cases/CreateManualReservation'
+export {
+  CreateManualReservation,
+  type ManualReservationFields,
+} from './use-cases/CreateManualReservation'
 export { GetQuote } from './use-cases/GetQuote'
 export { ListReservations } from './use-cases/ListReservations'
 export { SubmitReservation } from './use-cases/SubmitReservation'
+export { UpdateAmountPaid } from './use-cases/UpdateAmountPaid'
 export { UpdateReservationStatus } from './use-cases/UpdateReservationStatus'

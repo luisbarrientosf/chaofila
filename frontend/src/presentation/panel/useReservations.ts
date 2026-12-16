@@ -10,7 +10,8 @@ import { useAuth } from './AuthContext'
 
 /** Carga las reservas del panel; si la sesión expiró, cierra sesión. */
 export function useReservations() {
-  const { listReservations, updateReservationStatus, createManualReservation } = useContainer()
+  const { listReservations, updateReservationStatus, createManualReservation, updateAmountPaid } =
+    useContainer()
   const { session, logout } = useAuth()
   const [reservations, setReservations] = useState<ReservationRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -56,10 +57,10 @@ export function useReservations() {
 
   /** Registra un pedido desde el panel y lo agrega a la lista. Lanza el error si falla. */
   const createReservation = useCallback(
-    async (request: ReservationRequest, status: ReservationStatus) => {
+    async (request: ReservationRequest, status: ReservationStatus, amountPaid: number) => {
       if (!token) throw new UnauthorizedError('Sesión expirada')
       try {
-        const created = await createManualReservation.execute(token, request, status)
+        const created = await createManualReservation.execute(token, request, status, amountPaid)
         setReservations((prev) => [created, ...prev])
         return created
       } catch (err) {
@@ -70,5 +71,29 @@ export function useReservations() {
     [createManualReservation, token, logout],
   )
 
-  return { reservations, loading, error, reload: load, updateStatus, createReservation }
+  /** Registra el monto abonado y actualiza la lista local. Lanza el error si falla. */
+  const savePayment = useCallback(
+    async (reservation: ReservationRecord, amountPaid: number) => {
+      if (!token) throw new UnauthorizedError('Sesión expirada')
+      try {
+        const updated = await updateAmountPaid.execute(token, reservation, amountPaid)
+        setReservations((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
+        return updated
+      } catch (err) {
+        if (err instanceof UnauthorizedError) logout()
+        throw err
+      }
+    },
+    [updateAmountPaid, token, logout],
+  )
+
+  return {
+    reservations,
+    loading,
+    error,
+    reload: load,
+    updateStatus,
+    createReservation,
+    savePayment,
+  }
 }

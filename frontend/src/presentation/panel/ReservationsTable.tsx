@@ -4,6 +4,7 @@ import type { ReservationRecord } from '@/domain'
 import { formatCLP, formatDateTime, formatIsoDate } from '@/shared/format'
 import { SCHEDULE_LABELS } from '@/shared/labels'
 import { compareReservations, type SortKey } from './sorting'
+import { PeopleIcons } from './PeopleIcons'
 import { StatusBadge } from './StatusBadge'
 
 interface Props {
@@ -77,11 +78,12 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
                 <th scope="col" className="num">
                   Horas
                 </th>
-                <th scope="col" className="num">
-                  Personas
-                </th>
+                <th scope="col">Personas</th>
                 <th scope="col" className="num">
                   Total
+                </th>
+                <th scope="col" className="num">
+                  Abonado
                 </th>
                 <th scope="col">Estado</th>
                 <th scope="col">Recibida</th>
@@ -104,8 +106,13 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
                   <td>{r.venue || '—'}</td>
                   <td>{SCHEDULE_LABELS[r.scheduleType]}</td>
                   <td className="num">{r.hours}</td>
-                  <td className="num">{r.people}</td>
+                  <td>
+                    <PeopleIcons count={r.people} />
+                  </td>
                   <td className="num nowrap">{formatCLP(r.total)}</td>
+                  <td className="num nowrap">
+                    {formatCLP(r.status === 'paid' ? r.total : r.amountPaid)}
+                  </td>
                   <td>
                     <StatusBadge status={r.status} />
                   </td>

@@ -142,5 +142,18 @@ describe('API (e2e)', () => {
       .send({ ...validReservation, eventDate: '2000-01-01', status: 'paid' })
       .expect(201);
     expect(manual.body).toMatchObject({ status: 'paid', total: 120_000 });
+
+    const paid = await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/amount-paid`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ amountPaid: 50_000 })
+      .expect(200);
+    expect(paid.body).toMatchObject({ id, amountPaid: 50_000 });
+
+    await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/amount-paid`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ amountPaid: 999_999 })
+      .expect(400);
   });
 });

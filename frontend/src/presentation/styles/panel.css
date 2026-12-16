@@ -654,6 +654,10 @@
 }
 
 .day-list__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 0.75rem;
   font-family: var(--font-display);
   font-size: 1.4rem;
@@ -759,9 +763,45 @@
   text-decoration: underline;
 }
 
-.day-list__item .status-badge {
-  align-self: flex-start;
-  margin-left: auto;
+.day-list__total {
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.day-list__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+.day-list__info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.day-list__event {
+  font-size: 0.95rem;
+}
+
+.day-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.people-icons {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--blue);
+  vertical-align: middle;
 }
 
 /* ---------- Nuevo pedido ---------- */
@@ -825,4 +865,20 @@
 
 .password-input__toggle:hover {
   background: var(--cream);
+}
+
+/* ---------- Abono (modal) ---------- */
+.payment-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.payment-form__prefix {
+  font-weight: 800;
+}
+
+.payment-form__input.input {
+  width: 9rem;
+  height: 38px;
 }

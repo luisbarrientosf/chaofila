@@ -30,14 +30,15 @@ const request: ReservationRequest = {
 const repository = () => ({
   list: vi.fn(),
   updateStatus: vi.fn(),
+  updateAmountPaid: vi.fn(),
   create: vi.fn().mockResolvedValue({ id: 'r1' }),
 })
 
 describe('CreateManualReservation', () => {
   it('guarda el pedido con su estado, aunque la fecha ya pasó', async () => {
     const repo = repository()
-    await new CreateManualReservation(policy, repo, now).execute('token', request, 'paid')
-    expect(repo.create).toHaveBeenCalledWith('token', request, 'paid')
+    await new CreateManualReservation(policy, repo, now).execute('token', request, 'paid', 60_000)
+    expect(repo.create).toHaveBeenCalledWith('token', request, 'paid', 60_000)
   })
 
   it('no guarda si faltan datos', async () => {
@@ -49,6 +50,14 @@ describe('CreateManualReservation', () => {
         'pending',
       ),
     ).rejects.toBeInstanceOf(ValidationError)
+    expect(repo.create).not.toHaveBeenCalled()
+  })
+
+  it('no acepta un abono mayor al total', async () => {
+    const repo = repository()
+    await expect(
+      new CreateManualReservation(policy, repo, now).execute('token', request, 'paid', 60_001),
+    ).rejects.toMatchObject({ fieldErrors: { amountPaid: 'El abono no puede superar el total' } })
     expect(repo.create).not.toHaveBeenCalled()
   })
 })

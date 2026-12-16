@@ -53,6 +53,13 @@ export function validateReservation(
   return errors
 }
 
+/** Valida el monto abonado: entero, no negativo y sin superar el total. */
+export function validateAmountPaid(amountPaid: number, total: number): string | undefined {
+  if (!Number.isInteger(amountPaid) || amountPaid < 0) return 'Monto inválido'
+  if (amountPaid > total) return 'El abono no puede superar el total'
+  return undefined
+}
+
 function toIsoDate(date: Date): string {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')

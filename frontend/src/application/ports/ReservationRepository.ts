@@ -8,7 +8,9 @@ export interface ReservationRepository {
     accessToken: string,
     request: ReservationRequest,
     status: ReservationStatus,
+    amountPaid: number,
   ): Promise<ReservationRecord>
+  updateAmountPaid(accessToken: string, id: string, amountPaid: number): Promise<ReservationRecord>
   updateStatus(
     accessToken: string,
     id: string,

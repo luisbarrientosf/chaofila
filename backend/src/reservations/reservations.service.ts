@@ -47,6 +47,7 @@ export class ReservationsService {
       allowPastDate: true,
       now,
       status: dto.status ?? 'pending',
+      amountPaid: dto.amountPaid ?? 0,
     });
   }
 
@@ -56,6 +57,7 @@ export class ReservationsService {
       allowPastDate: boolean;
       now: Date;
       status?: ReservationStatusView;
+      amountPaid?: number;
     },
   ): Promise<ReservationView> {
     if (dto.eventDate) {
@@ -75,6 +77,12 @@ export class ReservationsService {
     }
 
     const quote = calculateQuote(dto.scheduleType, dto.hours, dto.people);
+    const amountPaid = options.amountPaid ?? 0;
+    if (amountPaid > quote.total) {
+      throw new BadRequestException([
+        'El monto abonado no puede superar el total',
+      ]);
+    }
     const created = await this.prisma.reservation.create({
       data: {
         firstName: dto.firstName,
@@ -93,6 +101,7 @@ export class ReservationsService {
         hourlyRate: quote.hourlyRate,
         total: quote.total,
         message: dto.message,
+        amountPaid,
         ...(options.status ? { status: STATUS_FROM_VIEW[options.status] } : {}),
       },
     });
@@ -116,6 +125,27 @@ export class ReservationsService {
       take: MAX_RESULTS,
     });
     return rows.map(toReservationView);
+  }
+
+  async updateAmountPaid(
+    id: string,
+    amountPaid: number,
+  ): Promise<ReservationView> {
+    const current = await this.prisma.reservation.findUnique({
+      where: { id },
+      select: { total: true },
+    });
+    if (!current) throw new NotFoundException('Reserva no encontrada');
+    if (amountPaid > current.total) {
+      throw new BadRequestException([
+        'El monto abonado no puede superar el total',
+      ]);
+    }
+    const updated = await this.prisma.reservation.update({
+      where: { id },
+      data: { amountPaid },
+    });
+    return toReservationView(updated);
   }
 
   async updateStatus(
