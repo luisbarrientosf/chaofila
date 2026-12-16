@@ -143,6 +143,12 @@ describe('API (e2e)', () => {
       .expect(201);
     expect(manual.body).toMatchObject({ status: 'paid', total: 120_000 });
 
+    await request(app.getHttpServer())
+      .post('/api/reservations/manual')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...validReservation, status: 'cancelled' })
+      .expect(400);
+
     const paid = await request(app.getHttpServer())
       .patch(`/api/reservations/${id}/amount-paid`)
       .set('Authorization', `Bearer ${token}`)

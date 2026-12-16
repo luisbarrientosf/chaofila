@@ -5,14 +5,21 @@ import {
 } from '../reservation.view.js';
 import { CreateReservationDto } from './create-reservation.dto.js';
 
+/** Un pedido nuevo no puede crearse como Cancelado. */
+export const INITIAL_STATUSES = RESERVATION_STATUSES.filter(
+  (status) => status !== 'cancelled',
+);
+
 /**
  * Cuerpo de POST /api/reservations/manual: pedido ingresado desde el panel.
  * Mismos campos que el formulario público más el estado inicial.
  */
 export class CreateManualReservationDto extends CreateReservationDto {
   @IsOptional()
-  @IsIn(RESERVATION_STATUSES, { message: 'Estado inválido' })
-  status?: ReservationStatusView;
+  @IsIn(INITIAL_STATUSES, {
+    message: 'Un pedido nuevo no puede crearse como Cancelado',
+  })
+  status?: Exclude<ReservationStatusView, 'cancelled'>;
 
   /** Monto ya abonado (CLP); no puede superar el total. */
   @IsOptional()

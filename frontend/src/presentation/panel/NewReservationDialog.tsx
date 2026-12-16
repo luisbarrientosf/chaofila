@@ -30,9 +30,13 @@ import {
 } from '@/domain'
 import type { ManualReservationFields } from '@/application'
 import { formatCLP } from '@/shared/format'
+import { HOURS, MINUTES, toArrivalTime, withDefaultMinute } from '@/shared/time'
 import { SCHEDULE_LABELS, STATUS_LABELS, TICKET_LABELS } from '@/shared/labels'
 import { Field } from '../components/Field'
 import { useContainer } from '../providers/ContainerContext'
+
+/** Un pedido nuevo no puede nacer cancelado. */
+const INITIAL_STATUSES = RESERVATION_STATUSES.filter((status) => status !== 'cancelled')
 
 interface Props {
   open: boolean
@@ -52,7 +56,8 @@ interface Values {
   eventName: string
   venue: string
   eventDate: string
-  arrivalTime: string
+  arrivalHour: string
+  arrivalMinute: string
   ticketStatus: TicketStatus
   ticketLocation: string
   scheduleType: ScheduleType
@@ -70,7 +75,8 @@ const initialValues = (minHours: number): Values => ({
   eventName: '',
   venue: '',
   eventDate: '',
-  arrivalTime: '',
+  arrivalHour: '',
+  arrivalMinute: '',
   ticketStatus: 'has-ticket',
   ticketLocation: '',
   scheduleType: 'day',
@@ -84,9 +90,12 @@ const initialValues = (minHours: number): Values => ({
 const toRequest = ({
   status: _status,
   amountPaid: _amountPaid,
+  arrivalHour,
+  arrivalMinute,
   ...v
 }: Values): ReservationRequest => ({
   ...v,
+  arrivalTime: toArrivalTime(arrivalHour, arrivalMinute),
   hours: Number(v.hours),
   people: Number(v.people),
 })
@@ -117,7 +126,10 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
   ) => {
     const { name, value } = event.target
     setValues((prev) => {
-      const next = { ...prev, [name]: value }
+      const next =
+        name === 'arrivalHour'
+          ? withDefaultMinute({ ...prev, arrivalHour: value })
+          : { ...prev, [name]: value }
       // Mismas reglas que el backend: un abono pasa el pedido a Abonado y
       // Pendiente o Cancelado dejan el abono en 0.
       if (name === 'amountPaid' && Number(value) > 0 && UNPAID_STATUSES.includes(prev.status)) {
@@ -176,7 +188,6 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
       <form className="reservation-dialog__body" onSubmit={handleSubmit} noValidate>
         <header className="reservation-dialog__head">
           <div>
-            <p className="reservation-dialog__eyebrow">Ingreso manual · sin WhatsApp</p>
             <h2 id="new-reservation-title">Nuevo pedido</h2>
           </div>
           <button type="button" className="icon-btn" onClick={close} aria-label="Cerrar">
@@ -225,12 +236,43 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
             <input {...input('eventDate')} type="date" value={values.eventDate} />
           </Field>
           <Field
-            id="new-arrivalTime"
+            id="new-arrivalHour"
             label="Hora de llegada a la fila"
             icon={Clock}
             error={errors.arrivalTime}
           >
-            <input {...input('arrivalTime')} type="time" value={values.arrivalTime} />
+            <div className="time-row">
+              <select
+                id="new-arrivalHour"
+                name="arrivalHour"
+                className="input select"
+                aria-label="Hora"
+                value={values.arrivalHour}
+                onChange={handleChange}
+              >
+                <option value="">Hora</option>
+                {HOURS.map((h) => (
+                  <option key={h} value={h}>
+                    {h}
+                  </option>
+                ))}
+              </select>
+              <span aria-hidden="true">:</span>
+              <select
+                name="arrivalMinute"
+                className="input select"
+                aria-label="Minutos"
+                value={values.arrivalMinute}
+                onChange={handleChange}
+              >
+                <option value="">Min</option>
+                {MINUTES.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
           </Field>
           <Field id="new-ticketStatus" label="¿Tiene entrada?" icon={Ticket}>
             <select {...input('ticketStatus')} className="input select" value={values.ticketStatus}>
@@ -295,7 +337,7 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
               value={values.status}
               onChange={handleChange}
             >
-              {RESERVATION_STATUSES.map((status) => (
+              {INITIAL_STATUSES.map((status) => (
                 <option key={status} value={status}>
                   {STATUS_LABELS[status]}
                 </option>

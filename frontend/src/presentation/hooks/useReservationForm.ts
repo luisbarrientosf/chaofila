@@ -6,6 +6,7 @@ import {
   type ScheduleType,
   type TicketStatus,
 } from '@/domain'
+import { toArrivalTime, withDefaultMinute } from '@/shared/time'
 import { useContainer } from '../providers/ContainerContext'
 
 export interface ReservationFormValues {
@@ -47,12 +48,7 @@ function initialValues(minHours: number): ReservationFormValues {
 }
 
 function toRequest(values: ReservationFormValues): ReservationRequest {
-  const arrivalTime =
-    values.arrivalHour && values.arrivalMinute
-      ? `${values.arrivalHour}:${values.arrivalMinute}`
-      : values.arrivalHour
-        ? `${values.arrivalHour}:00`
-        : ''
+  const arrivalTime = toArrivalTime(values.arrivalHour, values.arrivalMinute)
   return {
     firstName: values.firstName,
     lastName: values.lastName,
@@ -96,7 +92,10 @@ export function useReservationForm() {
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = event.target
-    setValues((prev) => ({ ...prev, [name]: value }))
+    setValues((prev) => {
+      const next = { ...prev, [name]: value }
+      return name === 'arrivalHour' ? withDefaultMinute(next) : next
+    })
     setErrors((prev) => ({ ...prev, [name]: undefined }))
     if (status === 'sent') setStatus('idle')
   }
