@@ -6,11 +6,17 @@ const PHONE_PATTERN = /^\+?[\d\s-]{8,16}$/
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 
+export interface ValidationOptions {
+  /** El panel puede registrar pedidos de eventos ya pasados. */
+  readonly allowPastDate?: boolean
+}
+
 /** Valida las reglas de negocio de una solicitud de reserva. */
 export function validateReservation(
   request: ReservationRequest,
   policy: PricingPolicy,
   today: Date = new Date(),
+  { allowPastDate = false }: ValidationOptions = {},
 ): FieldErrors<ReservationRequest> {
   const errors: FieldErrors<ReservationRequest> = {}
 
@@ -23,7 +29,7 @@ export function validateReservation(
   if (request.eventDate) {
     if (!DATE_PATTERN.test(request.eventDate)) {
       errors.eventDate = 'Fecha inválida'
-    } else if (request.eventDate < toIsoDate(today)) {
+    } else if (!allowPastDate && request.eventDate < toIsoDate(today)) {
       errors.eventDate = 'La fecha no puede ser pasada'
     }
   }

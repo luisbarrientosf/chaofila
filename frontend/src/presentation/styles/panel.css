@@ -763,3 +763,66 @@
   align-self: flex-start;
   margin-left: auto;
 }
+
+/* ---------- Nuevo pedido ---------- */
+.reservation-dialog--wide {
+  width: min(760px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.panel-heading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.new-reservation__total {
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.new-reservation__total strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.new-reservation__total span {
+  color: var(--ink-soft);
+}
+
+.new-reservation__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* ---------- Mostrar/ocultar contraseña ---------- */
+.password-input {
+  position: relative;
+}
+
+.password-input .input {
+  padding-right: 3rem;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.password-input__toggle:hover {
+  background: var(--cream);
+}

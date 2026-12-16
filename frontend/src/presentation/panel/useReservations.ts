@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { UnauthorizedError, type ReservationRecord, type ReservationStatus } from '@/domain'
+import {
+  UnauthorizedError,
+  type ReservationRecord,
+  type ReservationRequest,
+  type ReservationStatus,
+} from '@/domain'
 import { useContainer } from '../providers/ContainerContext'
 import { useAuth } from './AuthContext'
 
 /** Carga las reservas del panel; si la sesión expiró, cierra sesión. */
 export function useReservations() {
-  const { listReservations, updateReservationStatus } = useContainer()
+  const { listReservations, updateReservationStatus, createManualReservation } = useContainer()
   const { session, logout } = useAuth()
   const [reservations, setReservations] = useState<ReservationRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -49,5 +54,21 @@ export function useReservations() {
     [updateReservationStatus, token, logout],
   )
 
-  return { reservations, loading, error, reload: load, updateStatus }
+  /** Registra un pedido desde el panel y lo agrega a la lista. Lanza el error si falla. */
+  const createReservation = useCallback(
+    async (request: ReservationRequest, status: ReservationStatus) => {
+      if (!token) throw new UnauthorizedError('Sesión expirada')
+      try {
+        const created = await createManualReservation.execute(token, request, status)
+        setReservations((prev) => [created, ...prev])
+        return created
+      } catch (err) {
+        if (err instanceof UnauthorizedError) logout()
+        throw err
+      }
+    },
+    [createManualReservation, token, logout],
+  )
+
+  return { reservations, loading, error, reload: load, updateStatus, createReservation }
 }

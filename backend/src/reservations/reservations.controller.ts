@@ -12,6 +12,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
+import { CreateManualReservationDto } from './dto/create-manual-reservation.dto.js';
 import { UpdateReservationStatusDto } from './dto/update-status.dto.js';
 import { ListReservationsQuery } from './dto/list-reservations.query.js';
 import type { ReservationView } from './reservation.view.js';
@@ -26,6 +27,15 @@ export class ReservationsController {
   @Post()
   create(@Body() dto: CreateReservationDto): Promise<ReservationView> {
     return this.reservations.create(dto);
+  }
+
+  /** Protegido: pedido ingresado desde el panel (no pasa por WhatsApp). */
+  @UseGuards(JwtAuthGuard)
+  @Post('manual')
+  createManual(
+    @Body() dto: CreateManualReservationDto,
+  ): Promise<ReservationView> {
+    return this.reservations.createManual(dto);
   }
 
   /** Protegido: lo usa el panel. */

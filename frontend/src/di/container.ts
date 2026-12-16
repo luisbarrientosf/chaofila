@@ -5,6 +5,7 @@
 import {
   AdminAuth,
   AskQuestion,
+  CreateManualReservation,
   GetQuote,
   ListReservations,
   SubmitReservation,
@@ -46,6 +47,7 @@ export const container = {
   adminAuth: new AdminAuth(new ApiAuthGateway(http), new LocalSessionStore()),
   listReservations: new ListReservations(reservationRepository),
   updateReservationStatus: new UpdateReservationStatus(reservationRepository),
+  createManualReservation: new CreateManualReservation(pricingPolicy, reservationRepository),
 } as const
 
 export type Container = typeof container

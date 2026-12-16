@@ -7,6 +7,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { calculateQuote } from '../pricing/pricing.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateReservationDto } from './dto/create-reservation.dto.js';
+import type { CreateManualReservationDto } from './dto/create-manual-reservation.dto.js';
 import type { ListReservationsQuery } from './dto/list-reservations.query.js';
 import {
   STATUS_FROM_VIEW,
@@ -29,9 +30,33 @@ const toDbDate = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 export class ReservationsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(
+  /** Pedido enviado desde el formulario público. */
+  create(
     dto: CreateReservationDto,
     now: Date = new Date(),
+  ): Promise<ReservationView> {
+    return this.save(dto, { allowPastDate: false, now });
+  }
+
+  /** Pedido ingresado a mano desde el panel: admite fechas pasadas y estado inicial. */
+  createManual(
+    dto: CreateManualReservationDto,
+    now: Date = new Date(),
+  ): Promise<ReservationView> {
+    return this.save(dto, {
+      allowPastDate: true,
+      now,
+      status: dto.status ?? 'pending',
+    });
+  }
+
+  private async save(
+    dto: CreateReservationDto,
+    options: {
+      allowPastDate: boolean;
+      now: Date;
+      status?: ReservationStatusView;
+    },
   ): Promise<ReservationView> {
     if (dto.eventDate) {
       const date = toDbDate(dto.eventDate);
@@ -41,7 +66,10 @@ export class ReservationsService {
       ) {
         throw new BadRequestException(['Fecha inválida']);
       }
-      if (dto.eventDate < todayInBusinessTz(now)) {
+      if (
+        !options.allowPastDate &&
+        dto.eventDate < todayInBusinessTz(options.now)
+      ) {
         throw new BadRequestException(['La fecha no puede ser pasada']);
       }
     }
@@ -65,6 +93,7 @@ export class ReservationsService {
         hourlyRate: quote.hourlyRate,
         total: quote.total,
         message: dto.message,
+        ...(options.status ? { status: STATUS_FROM_VIEW[options.status] } : {}),
       },
     });
     return toReservationView(created);
