@@ -52,6 +52,8 @@ model Reservation {
   hourlyRate     Int               @map("hourly_rate")
   /// Total en CLP calculado por el backend (tarifa × horas × personas).
   total          Int
+  /// Monto ya abonado por el cliente, en CLP.
+  amountPaid     Int               @default(0) @map("amount_paid")
   message        String            @default("")
   status         ReservationStatus @default(PENDING)
   createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)

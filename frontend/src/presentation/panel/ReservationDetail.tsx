@@ -1,6 +1,11 @@
-import { MessageCircle, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { RESERVATION_STATUSES, type ReservationRecord, type ReservationStatus } from '@/domain'
+import { MessageCircle, Save, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  RESERVATION_STATUSES,
+  ValidationError,
+  type ReservationRecord,
+  type ReservationStatus,
+} from '@/domain'
 import { formatCLP, formatDateTime, formatIsoDate, whatsappLink } from '@/shared/format'
 import { SCHEDULE_LABELS, STATUS_LABELS, TICKET_LABELS } from '@/shared/labels'
 
@@ -8,15 +13,45 @@ interface Props {
   reservation: ReservationRecord | null
   onClose(): void
   onStatusChange(id: string, status: ReservationStatus): Promise<unknown>
+  onPaymentSave(reservation: ReservationRecord, amountPaid: number): Promise<unknown>
 }
 
 /** Ficha de una reserva en un diálogo modal. */
-export function ReservationDetail({ reservation, onClose, onStatusChange }: Props) {
+export function ReservationDetail({ reservation, onClose, onStatusChange, onPaymentSave }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [saving, setSaving] = useState(false)
   // El error se guarda con el id de la reserva para no mostrarlo al abrir otra.
   const [failure, setFailure] = useState<{ id: string; message: string } | null>(null)
   const statusError = failure && failure.id === reservation?.id ? failure.message : null
+
+  // Borrador del abono: se guarda con el id para reiniciarlo al abrir otro pedido.
+  const [draft, setDraft] = useState<{ id: string; value: string } | null>(null)
+  const [paymentState, setPaymentState] = useState<{
+    id: string
+    saving: boolean
+    message: string | null
+  } | null>(null)
+  const draftValue =
+    reservation && draft?.id === reservation.id ? draft.value : String(reservation?.amountPaid ?? 0)
+  const payment = paymentState && paymentState.id === reservation?.id ? paymentState : null
+
+  const savePayment = async (event: FormEvent<HTMLFormElement>, r: ReservationRecord) => {
+    event.preventDefault()
+    setPaymentState({ id: r.id, saving: true, message: null })
+    try {
+      await onPaymentSave(r, Number(draftValue))
+      setDraft(null)
+      setPaymentState(null)
+    } catch (err) {
+      const message =
+        err instanceof ValidationError
+          ? Object.values(err.fieldErrors as Record<string, string>)[0]
+          : err instanceof Error
+            ? err.message
+            : 'No pudimos guardar el abono'
+      setPaymentState({ id: r.id, saving: false, message: message ?? 'Monto inválido' })
+    }
+  }
 
   const changeStatus = async (id: string, status: ReservationStatus) => {
     setSaving(true)
@@ -94,6 +129,42 @@ export function ReservationDetail({ reservation, onClose, onStatusChange }: Prop
             <dd>
               <strong>{formatCLP(r.total)}</strong>
             </dd>
+            <dt>Abonado</dt>
+            <dd>
+              <form className="payment-form" onSubmit={(e) => void savePayment(e, r)}>
+                <label className="visually-hidden" htmlFor="amount-paid">
+                  Monto abonado
+                </label>
+                <span className="payment-form__prefix" aria-hidden="true">
+                  $
+                </span>
+                <input
+                  id="amount-paid"
+                  className="input payment-form__input"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={r.total}
+                  step={1000}
+                  value={draftValue}
+                  onChange={(e) => setDraft({ id: r.id, value: e.target.value })}
+                />
+                <button
+                  type="submit"
+                  className="btn btn--dark btn--sm"
+                  disabled={payment?.saving || Number(draftValue) === r.amountPaid}
+                >
+                  <Save size={14} aria-hidden="true" /> {payment?.saving ? 'Guardando…' : 'Guardar'}
+                </button>
+              </form>
+              {payment?.message && (
+                <p className="status-select__error" role="alert">
+                  {payment.message}
+                </p>
+              )}
+            </dd>
+            <dt>Saldo</dt>
+            <dd>{formatCLP(Math.max(0, r.total - r.amountPaid))}</dd>
             <dt>Estado</dt>
             <dd>
               <label className="status-select">

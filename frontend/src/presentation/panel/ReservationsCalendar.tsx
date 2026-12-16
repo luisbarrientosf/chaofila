@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ReservationRecord } from '@/domain'
-import { formatIsoDate } from '@/shared/format'
+import { formatCLP, formatIsoDate } from '@/shared/format'
+import { PeopleIcons } from './PeopleIcons'
 import { StatusBadge } from './StatusBadge'
 import { groupByEventDate, monthGrid, monthLabel, toIsoDate, WEEKDAYS } from './calendar'
 
@@ -25,6 +26,7 @@ export function ReservationsCalendar({ reservations, onSelect }: Props) {
   const weeks = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor])
   const undated = reservations.filter((r) => !r.eventDate).length
   const selected = selectedDay ? (byDate.get(selectedDay) ?? []) : []
+  const dayTotal = selected.reduce((sum, r) => sum + r.total, 0)
 
   const move = (delta: number) =>
     setCursor(({ year, month }) => {
@@ -132,7 +134,12 @@ export function ReservationsCalendar({ reservations, onSelect }: Props) {
 
       <aside className="panel-card day-list" aria-live="polite">
         <h3 className="day-list__title">
-          {selectedDay ? formatIsoDate(selectedDay) : 'Selecciona un día'}
+          <span>{selectedDay ? formatIsoDate(selectedDay) : 'Selecciona un día'}</span>
+          {selected.length > 0 && (
+            <span className="day-list__total" title="Monto total del día">
+              {formatCLP(dayTotal)}
+            </span>
+          )}
         </h3>
         {selected.length === 0 ? (
           <p className="panel-empty">Sin reservas este día.</p>
@@ -142,13 +149,18 @@ export function ReservationsCalendar({ reservations, onSelect }: Props) {
               <li key={r.id}>
                 <button type="button" className="day-list__item" onClick={() => onSelect(r)}>
                   <span className="day-list__time">{r.arrivalTime ?? '--:--'}</span>
-                  <span>
-                    <strong>{r.eventName}</strong>
-                    <br />
-                    {r.firstName} {r.lastName} · {r.hours} h · {r.people}{' '}
-                    {r.people === 1 ? 'persona' : 'personas'}
+                  <span className="day-list__info">
+                    <strong className="day-list__event">{r.eventName}</strong>
+                    <span>
+                      {r.firstName} {r.lastName}
+                    </span>
+                    <span className="day-list__row">
+                      <strong>{r.hours} h</strong> <PeopleIcons count={r.people} />
+                    </span>
+                    <span className="day-list__row">
+                      {formatCLP(r.total)} <StatusBadge status={r.status} />
+                    </span>
                   </span>
-                  <StatusBadge status={r.status} />
                 </button>
               </li>
             ))}
