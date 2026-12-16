@@ -51,6 +51,7 @@ export function ReservationsTable({ reservations, onSelect }: Props) {
             <option value="createdAt">Más recientes</option>
             <option value="eventDate">Fecha del evento</option>
             <option value="name">Nombre del cliente</option>
+            <option value="event">Evento</option>
           </select>
         </label>
       </div>

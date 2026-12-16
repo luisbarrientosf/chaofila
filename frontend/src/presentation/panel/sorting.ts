@@ -1,6 +1,9 @@
 import type { ReservationRecord } from '@/domain'
 
-export type SortKey = 'createdAt' | 'eventDate' | 'name'
+export type SortKey = 'createdAt' | 'eventDate' | 'name' | 'event'
+
+const compareText = (a: string, b: string) =>
+  a.trim().localeCompare(b.trim(), 'es', { sensitivity: 'base' })
 
 const fullName = (r: ReservationRecord) => `${r.firstName} ${r.lastName}`.trim()
 
@@ -15,8 +18,17 @@ export function compareReservations(sort: SortKey) {
     if (sort === 'name') {
       // Mismo nombre: por fecha del evento y, si coincide, por fecha de recibida.
       return (
-        fullName(a).localeCompare(fullName(b), 'es', { sensitivity: 'base' }) ||
+        compareText(fullName(a), fullName(b)) ||
         byEventDate(a, b) ||
+        a.createdAt.localeCompare(b.createdAt)
+      )
+    }
+    if (sort === 'event') {
+      // Mismo evento: por fecha del evento, luego por nombre del cliente y por fecha de recibida.
+      return (
+        compareText(a.eventName, b.eventName) ||
+        byEventDate(a, b) ||
+        compareText(fullName(a), fullName(b)) ||
         a.createdAt.localeCompare(b.createdAt)
       )
     }
