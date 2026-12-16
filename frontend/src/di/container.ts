@@ -8,6 +8,7 @@ import {
   GetQuote,
   ListReservations,
   SubmitReservation,
+  UpdateReservationStatus,
 } from '@/application'
 import { ApiAuthGateway } from '@/infrastructure/api/ApiAuthGateway'
 import { ApiReservationGateway } from '@/infrastructure/api/ApiReservationGateway'
@@ -22,6 +23,7 @@ import { WhatsAppGateway } from '@/infrastructure/whatsapp/WhatsAppGateway'
 
 const whatsapp = new WhatsAppGateway(businessInfo.whatsappNumber)
 const http = new HttpClient(API_BASE_URL)
+const reservationRepository = new ApiReservationRepository(http)
 
 // La reserva abre WhatsApp (canal principal) y además queda registrada en el backend para el panel.
 const reservationGateway = new CompositeReservationGateway(
@@ -42,7 +44,8 @@ export const container = {
   submitReservation: new SubmitReservation(pricingPolicy, reservationGateway),
   askQuestion: new AskQuestion(whatsapp, businessInfo.defaultQuestion),
   adminAuth: new AdminAuth(new ApiAuthGateway(http), new LocalSessionStore()),
-  listReservations: new ListReservations(new ApiReservationRepository(http)),
+  listReservations: new ListReservations(reservationRepository),
+  updateReservationStatus: new UpdateReservationStatus(reservationRepository),
 } as const
 
 export type Container = typeof container

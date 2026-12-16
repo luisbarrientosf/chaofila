@@ -8,10 +8,13 @@ export const PRICING_POLICY = {
   hourlyRates: { day: 10_000, night: 12_000 } as Record<ScheduleKind, number>,
   minHours: 3,
   maxHours: 24,
+  minPeople: 1,
+  maxPeople: 3,
 } as const;
 
 export interface Quote {
   hours: number;
+  people: number;
   hourlyRate: number;
   total: number;
 }
@@ -20,7 +23,8 @@ export interface Quote {
 export function calculateQuote(
   scheduleType: ScheduleKind,
   hours: number,
+  people = 1,
 ): Quote {
   const hourlyRate = PRICING_POLICY.hourlyRates[scheduleType];
-  return { hours, hourlyRate, total: hours * hourlyRate };
+  return { hours, people, hourlyRate, total: hours * hourlyRate * people };
 }

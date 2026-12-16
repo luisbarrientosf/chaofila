@@ -1,7 +1,9 @@
 import type { TicketStatus } from './Reservation'
 import type { ScheduleType } from './ScheduleType'
 
-export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled'
+/** Pendiente → Abonado (pagó el abono) → Pagado (pagó el total); o Cancelado. */
+export const RESERVATION_STATUSES = ['pending', 'deposit-paid', 'paid', 'cancelled'] as const
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]
 
 /** Reserva guardada en el backend, tal como la ve el panel. */
 export interface ReservationRecord {
@@ -19,6 +21,7 @@ export interface ReservationRecord {
   readonly ticketLocation: string
   readonly scheduleType: ScheduleType
   readonly hours: number
+  readonly people: number
   readonly hourlyRate: number
   readonly total: number
   readonly message: string

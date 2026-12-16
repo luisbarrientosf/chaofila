@@ -22,9 +22,11 @@ enum TicketStatus {
   NO_TICKET
 }
 
+/// Pendiente → Abonado (pagó el abono) → Pagado (pagó el total). Cancelado en cualquier momento.
 enum ReservationStatus {
   PENDING
-  CONFIRMED
+  DEPOSIT_PAID
+  PAID
   CANCELLED
 }
 
@@ -44,9 +46,11 @@ model Reservation {
   ticketLocation String            @default("") @map("ticket_location")
   scheduleType   ScheduleType      @map("schedule_type")
   hours          Int
+  /// Cantidad de personas a las que se les hace la fila.
+  people         Int               @default(1)
   /// Tarifa por hora en CLP al momento de reservar.
   hourlyRate     Int               @map("hourly_rate")
-  /// Total en CLP calculado por el backend.
+  /// Total en CLP calculado por el backend (tarifa × horas × personas).
   total          Int
   message        String            @default("")
   status         ReservationStatus @default(PENDING)
@@ -55,6 +59,7 @@ model Reservation {
 
   @@index([eventDate])
   @@index([createdAt])
+  @@index([status])
   @@map("reservations")
 }
 

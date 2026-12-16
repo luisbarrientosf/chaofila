@@ -21,6 +21,7 @@ export interface ReservationFormValues {
   ticketLocation: string
   scheduleType: ScheduleType
   hours: string
+  people: string
   message: string
 }
 
@@ -40,6 +41,7 @@ function initialValues(minHours: number): ReservationFormValues {
     ticketLocation: '',
     scheduleType: 'day',
     hours: String(minHours),
+    people: '1',
     message: '',
   }
 }
@@ -63,6 +65,7 @@ function toRequest(values: ReservationFormValues): ReservationRequest {
     ticketLocation: values.ticketLocation,
     scheduleType: values.scheduleType,
     hours: Number(values.hours),
+    people: Number(values.people),
     message: values.message,
   }
 }
@@ -85,8 +88,8 @@ export function useReservationForm() {
   const [status, setStatus] = useState<Status>('idle')
 
   const quote = useMemo(
-    () => getQuote.execute(values.scheduleType, Number(values.hours)),
-    [getQuote, values.scheduleType, values.hours],
+    () => getQuote.execute(values.scheduleType, Number(values.hours), Number(values.people)),
+    [getQuote, values.scheduleType, values.hours, values.people],
   )
 
   const handleChange = (

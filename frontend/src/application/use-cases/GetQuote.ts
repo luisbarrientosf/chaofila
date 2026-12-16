@@ -1,6 +1,6 @@
 import { calculateQuote, type PricingPolicy, type Quote, type ScheduleType } from '@/domain'
 
-/** Caso de uso: cotizar una reserva según horario y horas. */
+/** Caso de uso: cotizar una reserva según horario, horas y personas. */
 export class GetQuote {
   private readonly policy: PricingPolicy
 
@@ -8,7 +8,7 @@ export class GetQuote {
     this.policy = policy
   }
 
-  execute(scheduleType: ScheduleType, hours: number): Quote {
-    return calculateQuote(scheduleType, hours, this.policy)
+  execute(scheduleType: ScheduleType, hours: number, people: number): Quote {
+    return calculateQuote(scheduleType, hours, people, this.policy)
   }
 }

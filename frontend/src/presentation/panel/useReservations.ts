@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { UnauthorizedError, type ReservationRecord } from '@/domain'
+import { UnauthorizedError, type ReservationRecord, type ReservationStatus } from '@/domain'
 import { useContainer } from '../providers/ContainerContext'
 import { useAuth } from './AuthContext'
 
 /** Carga las reservas del panel; si la sesión expiró, cierra sesión. */
 export function useReservations() {
-  const { listReservations } = useContainer()
+  const { listReservations, updateReservationStatus } = useContainer()
   const { session, logout } = useAuth()
   const [reservations, setReservations] = useState<ReservationRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,5 +33,21 @@ export function useReservations() {
     void load()
   }, [load])
 
-  return { reservations, loading, error, reload: load }
+  /** Cambia el estado en el backend y actualiza la lista local. Lanza el error si falla. */
+  const updateStatus = useCallback(
+    async (id: string, status: ReservationStatus) => {
+      if (!token) throw new UnauthorizedError('Sesión expirada')
+      try {
+        const updated = await updateReservationStatus.execute(token, id, status)
+        setReservations((prev) => prev.map((r) => (r.id === id ? updated : r)))
+        return updated
+      } catch (err) {
+        if (err instanceof UnauthorizedError) logout()
+        throw err
+      }
+    },
+    [updateReservationStatus, token, logout],
+  )
+
+  return { reservations, loading, error, reload: load, updateStatus }
 }

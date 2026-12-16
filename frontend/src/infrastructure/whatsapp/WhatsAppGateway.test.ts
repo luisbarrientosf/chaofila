@@ -15,9 +15,10 @@ const reservation: Reservation = {
     ticketLocation: '',
     scheduleType: 'day',
     hours: 3,
+    people: 2,
     message: '',
   },
-  quote: { scheduleType: 'day', hours: 3, hourlyRate: 10_000, total: 30_000 },
+  quote: { scheduleType: 'day', hours: 3, people: 2, hourlyRate: 10_000, total: 60_000 },
 }
 
 describe('WhatsAppGateway', () => {
@@ -31,7 +32,8 @@ describe('WhatsAppGateway', () => {
     expect(text).toContain('*Nombre:* Ana Pérez')
     expect(text).toContain('*Lugar:* Movistar Arena')
     expect(text).toContain('*Fecha:* 20-12-2026')
-    expect(text).toContain('*Valor total:* $30.000')
+    expect(text).toContain('*Personas:* 2')
+    expect(text).toContain('*Valor total:* $60.000')
     expect(text).not.toContain('Ubicación de la entrada')
   })
 })

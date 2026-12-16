@@ -30,6 +30,7 @@ const validReservation = {
   ticketLocation: '',
   scheduleType: 'night',
   hours: 5,
+  people: 2,
   message: '',
 };
 
@@ -76,7 +77,8 @@ describe('API (e2e)', () => {
       eventDate: '2099-03-20',
       scheduleType: 'night',
       hourlyRate: 12_000,
-      total: 60_000,
+      people: 2,
+      total: 120_000,
       status: 'pending',
     });
   });
@@ -111,5 +113,21 @@ describe('API (e2e)', () => {
         expect.objectContaining({ eventName: EVENT_NAME }),
       ]),
     );
+
+    const { id } = (list.body as { id: string; eventName: string }[]).find(
+      (r) => r.eventName === EVENT_NAME,
+    )!;
+    const updated = await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'deposit-paid' })
+      .expect(200);
+    expect(updated.body).toMatchObject({ id, status: 'deposit-paid' });
+
+    await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'confirmed' })
+      .expect(400);
   });
 });
