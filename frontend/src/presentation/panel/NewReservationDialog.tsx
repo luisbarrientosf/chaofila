@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import {
   RESERVATION_STATUSES,
   SCHEDULE_TYPES,
+  UNPAID_STATUSES,
   ValidationError,
   type FieldErrors,
   type ReservationRecord,
@@ -115,7 +116,18 @@ export function NewReservationDialog({ open, onClose, onCreate, onCreated }: Pro
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = event.target
-    setValues((prev) => ({ ...prev, [name]: value }))
+    setValues((prev) => {
+      const next = { ...prev, [name]: value }
+      // Mismas reglas que el backend: un abono pasa el pedido a Abonado y
+      // Pendiente o Cancelado dejan el abono en 0.
+      if (name === 'amountPaid' && Number(value) > 0 && UNPAID_STATUSES.includes(prev.status)) {
+        next.status = 'deposit-paid'
+      }
+      if (name === 'status' && UNPAID_STATUSES.includes(value as ReservationStatus)) {
+        next.amountPaid = '0'
+      }
+      return next
+    })
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
