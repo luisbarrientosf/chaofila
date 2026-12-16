@@ -654,6 +654,10 @@
 }
 
 .day-list__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 0.75rem;
   font-family: var(--font-display);
   font-size: 1.4rem;
@@ -759,7 +763,122 @@
   text-decoration: underline;
 }
 
-.day-list__item .status-badge {
-  align-self: flex-start;
-  margin-left: auto;
+.day-list__total {
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.day-list__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+.day-list__info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.day-list__event {
+  font-size: 0.95rem;
+}
+
+.day-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.people-icons {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--blue);
+  vertical-align: middle;
+}
+
+/* ---------- Nuevo pedido ---------- */
+.reservation-dialog--wide {
+  width: min(760px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.panel-heading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.new-reservation__total {
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.new-reservation__total strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.new-reservation__total span {
+  color: var(--ink-soft);
+}
+
+.new-reservation__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* ---------- Mostrar/ocultar contraseña ---------- */
+.password-input {
+  position: relative;
+}
+
+.password-input .input {
+  padding-right: 3rem;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.password-input__toggle:hover {
+  background: var(--cream);
+}
+
+/* ---------- Abono (modal) ---------- */
+.payment-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.payment-form__prefix {
+  font-weight: 800;
+}
+
+.payment-form__input.input {
+  width: 9rem;
+  height: 38px;
 }

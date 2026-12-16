@@ -40,6 +40,8 @@ export interface ReservationView {
   people: number;
   hourlyRate: number;
   total: number;
+  /** Monto ya abonado (CLP). */
+  amountPaid: number;
   message: string;
   status: ReservationStatusView;
   createdAt: string;
@@ -62,6 +64,7 @@ export function toReservationView(r: Reservation): ReservationView {
     people: r.people,
     hourlyRate: r.hourlyRate,
     total: r.total,
+    amountPaid: r.amountPaid,
     message: r.message,
     status: STATUS_TO_VIEW[r.status],
     createdAt: r.createdAt.toISOString(),

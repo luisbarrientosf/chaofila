@@ -5,9 +5,11 @@
 import {
   AdminAuth,
   AskQuestion,
+  CreateManualReservation,
   GetQuote,
   ListReservations,
   SubmitReservation,
+  UpdateAmountPaid,
   UpdateReservationStatus,
 } from '@/application'
 import { ApiAuthGateway } from '@/infrastructure/api/ApiAuthGateway'
@@ -46,6 +48,8 @@ export const container = {
   adminAuth: new AdminAuth(new ApiAuthGateway(http), new LocalSessionStore()),
   listReservations: new ListReservations(reservationRepository),
   updateReservationStatus: new UpdateReservationStatus(reservationRepository),
+  updateAmountPaid: new UpdateAmountPaid(reservationRepository),
+  createManualReservation: new CreateManualReservation(pricingPolicy, reservationRepository),
 } as const
 
 export type Container = typeof container

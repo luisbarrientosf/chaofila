@@ -1,14 +1,16 @@
-import { CalendarDays, LogOut, RefreshCw, Table } from 'lucide-react'
+import { CalendarDays, LogOut, Plus, RefreshCw, Table } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { RESERVATION_STATUSES, type ReservationStatus } from '@/domain'
 import { formatCLP } from '@/shared/format'
 import { Logo } from '../components/Logo'
 import { useAuth } from './AuthContext'
 import { toIsoDate } from './calendar'
+import { NewReservationDialog } from './NewReservationDialog'
 import { ReservationDetail } from './ReservationDetail'
 import { ReservationsCalendar } from './ReservationsCalendar'
 import { ReservationsTable } from './ReservationsTable'
 import { StatusFilter } from './StatusFilter'
+import { computeStats } from './stats'
 import { useReservations } from './useReservations'
 
 type View = 'table' | 'calendar'
@@ -24,9 +26,11 @@ const VIEWS: { id: View; label: string; icon: typeof Table }[] = [
 /** Panel de administración: reservas recibidas en tabla y calendario. */
 export function PanelPage() {
   const { session, logout } = useAuth()
-  const { reservations, loading, error, reload, updateStatus } = useReservations()
+  const { reservations, loading, error, reload, updateStatus, createReservation, savePayment } =
+    useReservations()
   const [view, setView] = useState<View>('table')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
   const [statuses, setStatuses] = useState<ReadonlySet<ReservationStatus>>(
     () => new Set(DEFAULT_STATUSES),
   )
@@ -56,17 +60,8 @@ export function PanelPage() {
   // Se busca por id para que el modal refleje los cambios de estado.
   const selected = reservations.find((r) => r.id === selectedId) ?? null
 
-  const stats = useMemo(() => {
-    const today = toIsoDate(new Date())
-    const upcoming = visible.filter(
-      (r) => r.status !== 'cancelled' && r.eventDate !== null && r.eventDate >= today,
-    )
-    return {
-      total: visible.length,
-      upcoming: upcoming.length,
-      upcomingAmount: upcoming.reduce((sum, r) => sum + r.total, 0),
-    }
-  }, [visible])
+  // Los indicadores no dependen del filtro: siempre miran Abonados y Pagados.
+  const stats = useMemo(() => computeStats(reservations, toIsoDate(new Date())), [reservations])
 
   return (
     <div className="panel">
@@ -88,29 +83,38 @@ export function PanelPage() {
       <main className="container panel-main">
         <div className="panel-heading">
           <h1>Reservas</h1>
-          <button
-            type="button"
-            className="btn btn--light btn--sm"
-            onClick={() => void reload()}
-            disabled={loading}
-          >
-            <RefreshCw size={16} aria-hidden="true" className={loading ? 'spin' : undefined} />
-            Actualizar
-          </button>
+          <div className="panel-heading__actions">
+            <button
+              type="button"
+              className="btn btn--dark btn--sm"
+              onClick={() => setCreating(true)}
+            >
+              <Plus size={16} aria-hidden="true" /> Nuevo pedido
+            </button>
+            <button
+              type="button"
+              className="btn btn--light btn--sm"
+              onClick={() => void reload()}
+              disabled={loading}
+            >
+              <RefreshCw size={16} aria-hidden="true" className={loading ? 'spin' : undefined} />
+              Actualizar
+            </button>
+          </div>
         </div>
 
         <section className="panel-stats" aria-label="Resumen">
-          <div className="stat">
-            <span className="stat__label">Reservas filtradas</span>
-            <span className="stat__value">{stats.total}</span>
-          </div>
           <div className="stat">
             <span className="stat__label">Próximos eventos</span>
             <span className="stat__value">{stats.upcoming}</span>
           </div>
           <div className="stat">
-            <span className="stat__label">Monto próximos</span>
-            <span className="stat__value">{formatCLP(stats.upcomingAmount)}</span>
+            <span className="stat__label">Montos pagados</span>
+            <span className="stat__value">{formatCLP(stats.collected)}</span>
+          </div>
+          <div className="stat">
+            <span className="stat__label">Montos pendientes</span>
+            <span className="stat__value">{formatCLP(stats.pending)}</span>
           </div>
         </section>
 
@@ -156,6 +160,18 @@ export function PanelPage() {
         reservation={selected}
         onClose={() => setSelectedId(null)}
         onStatusChange={updateStatus}
+        onPaymentSave={savePayment}
+      />
+
+      <NewReservationDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        onCreate={createReservation}
+        onCreated={(created) => {
+          // Se asegura de que el pedido nuevo quede visible con el filtro actual.
+          setStatuses((prev) => new Set(prev).add(created.status))
+          setSelectedId(created.id)
+        }}
       />
     </div>
   )

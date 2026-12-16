@@ -89,6 +89,12 @@ describe('API (e2e)', () => {
       .send({ ...validReservation, hours: 1, phone: 'abc' })
       .expect(400));
 
+  it('POST /api/reservations/manual exige sesión', () =>
+    request(app.getHttpServer())
+      .post('/api/reservations/manual')
+      .send(validReservation)
+      .expect(401));
+
   it('GET /api/reservations exige sesión', () =>
     request(app.getHttpServer()).get('/api/reservations').expect(401));
 
@@ -128,6 +134,26 @@ describe('API (e2e)', () => {
       .patch(`/api/reservations/${id}/status`)
       .set('Authorization', `Bearer ${token}`)
       .send({ status: 'confirmed' })
+      .expect(400);
+
+    const manual = await request(app.getHttpServer())
+      .post('/api/reservations/manual')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...validReservation, eventDate: '2000-01-01', status: 'paid' })
+      .expect(201);
+    expect(manual.body).toMatchObject({ status: 'paid', total: 120_000 });
+
+    const paid = await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/amount-paid`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ amountPaid: 50_000 })
+      .expect(200);
+    expect(paid.body).toMatchObject({ id, amountPaid: 50_000 });
+
+    await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/amount-paid`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ amountPaid: 999_999 })
       .expect(400);
   });
 });

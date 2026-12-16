@@ -24,6 +24,8 @@ export interface ReservationRecord {
   readonly people: number
   readonly hourlyRate: number
   readonly total: number
+  /** Monto ya abonado por el cliente (CLP). */
+  readonly amountPaid: number
   readonly message: string
   readonly status: ReservationStatus
   /** Fecha y hora de creación (ISO 8601). */
