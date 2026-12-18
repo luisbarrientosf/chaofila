@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -64,5 +66,13 @@ export class ReservationsController {
     @Body() dto: UpdateReservationStatusDto,
   ): Promise<ReservationView> {
     return this.reservations.updateStatus(id, dto.status);
+  }
+
+  /** Protegido: elimina un pedido que no está Abonado ni Pagado. */
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param('id', new ParseUUIDPipe()) id: string): Promise<void> {
+    return this.reservations.remove(id);
   }
 }

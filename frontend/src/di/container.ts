@@ -6,6 +6,7 @@ import {
   AdminAuth,
   AskQuestion,
   CreateManualReservation,
+  DeleteReservation,
   GetQuote,
   ListReservations,
   SubmitReservation,
@@ -49,6 +50,7 @@ export const container = {
   listReservations: new ListReservations(reservationRepository),
   updateReservationStatus: new UpdateReservationStatus(reservationRepository),
   updateAmountPaid: new UpdateAmountPaid(reservationRepository),
+  deleteReservation: new DeleteReservation(reservationRepository),
   createManualReservation: new CreateManualReservation(pricingPolicy, reservationRepository),
 } as const
 

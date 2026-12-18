@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,7 +10,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateReservationDto } from './dto/create-reservation.dto.js';
 import type { CreateManualReservationDto } from './dto/create-manual-reservation.dto.js';
 import type { ListReservationsQuery } from './dto/list-reservations.query.js';
-import { clearsPayment, statusAfterPayment } from './payment-rules.js';
+import {
+  clearsPayment,
+  DELETABLE_STATUSES,
+  statusAfterPayment,
+} from './payment-rules.js';
 import {
   STATUS_FROM_VIEW,
   toReservationView,
@@ -177,5 +182,22 @@ export class ReservationsService {
       }
       throw error;
     }
+  }
+
+  /** Elimina un pedido; los Abonados y Pagados no se pueden eliminar. */
+  async remove(id: string): Promise<void> {
+    // El filtro por estado evita borrar un pedido que se abonó mientras tanto.
+    const { count } = await this.prisma.reservation.deleteMany({
+      where: { id, status: { in: DELETABLE_STATUSES } },
+    });
+    if (count > 0) return;
+    const exists = await this.prisma.reservation.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!exists) throw new NotFoundException('Reserva no encontrada');
+    throw new ConflictException(
+      'No se puede eliminar un pedido abonado o pagado',
+    );
   }
 }

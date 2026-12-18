@@ -10,8 +10,13 @@ import { useAuth } from './AuthContext'
 
 /** Carga las reservas del panel; si la sesión expiró, cierra sesión. */
 export function useReservations() {
-  const { listReservations, updateReservationStatus, createManualReservation, updateAmountPaid } =
-    useContainer()
+  const {
+    listReservations,
+    updateReservationStatus,
+    createManualReservation,
+    updateAmountPaid,
+    deleteReservation,
+  } = useContainer()
   const { session, logout } = useAuth()
   const [reservations, setReservations] = useState<ReservationRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -87,6 +92,21 @@ export function useReservations() {
     [updateAmountPaid, token, logout],
   )
 
+  /** Elimina un pedido y lo quita de la lista local. Lanza el error si falla. */
+  const removeReservation = useCallback(
+    async (reservation: ReservationRecord) => {
+      if (!token) throw new UnauthorizedError('Sesión expirada')
+      try {
+        await deleteReservation.execute(token, reservation)
+        setReservations((prev) => prev.filter((r) => r.id !== reservation.id))
+      } catch (err) {
+        if (err instanceof UnauthorizedError) logout()
+        throw err
+      }
+    },
+    [deleteReservation, token, logout],
+  )
+
   return {
     reservations,
     loading,
@@ -95,5 +115,6 @@ export function useReservations() {
     updateStatus,
     createReservation,
     savePayment,
+    removeReservation,
   }
 }

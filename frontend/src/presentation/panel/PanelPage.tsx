@@ -26,8 +26,16 @@ const VIEWS: { id: View; label: string; icon: typeof Table }[] = [
 /** Panel de administración: reservas recibidas en tabla y calendario. */
 export function PanelPage() {
   const { session, logout } = useAuth()
-  const { reservations, loading, error, reload, updateStatus, createReservation, savePayment } =
-    useReservations()
+  const {
+    reservations,
+    loading,
+    error,
+    reload,
+    updateStatus,
+    createReservation,
+    savePayment,
+    removeReservation,
+  } = useReservations()
   const [view, setView] = useState<View>('table')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -164,6 +172,10 @@ export function PanelPage() {
         onClose={() => setSelectedId(null)}
         onStatusChange={updateStatus}
         onPaymentSave={savePayment}
+        onDelete={async (r) => {
+          await removeReservation(r)
+          setSelectedId(null)
+        }}
       />
 
       <NewReservationDialog

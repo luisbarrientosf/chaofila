@@ -17,3 +17,6 @@ export function statusAfterPayment(
 export function clearsPayment(status: ReservationStatus): boolean {
   return UNPAID_STATUSES.includes(status);
 }
+
+/** Solo se puede eliminar un pedido que no está Abonado ni Pagado. */
+export const DELETABLE_STATUSES: ReservationStatus[] = [...UNPAID_STATUSES];
