@@ -8,6 +8,11 @@ export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]
 /** Estados sin abono: al pasar a ellos el abono vuelve a 0 (regla también aplicada en el backend). */
 export const UNPAID_STATUSES: readonly ReservationStatus[] = ['pending', 'cancelled']
 
+/** Solo se puede eliminar un pedido sin abono (ni Abonado ni Pagado). Regla también aplicada en el backend. */
+export function canDeleteReservation(reservation: Pick<ReservationRecord, 'status'>): boolean {
+  return UNPAID_STATUSES.includes(reservation.status)
+}
+
 /** Estados que cuentan como dinero comprometido: Abonado y Pagado. */
 export const COMMITTED_STATUSES: readonly ReservationStatus[] = ['deposit-paid', 'paid']
 

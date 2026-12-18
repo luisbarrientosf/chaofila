@@ -9,6 +9,7 @@ export {
   CreateManualReservation,
   type ManualReservationFields,
 } from './use-cases/CreateManualReservation'
+export { DeleteReservation } from './use-cases/DeleteReservation'
 export { GetQuote } from './use-cases/GetQuote'
 export { ListReservations } from './use-cases/ListReservations'
 export { SubmitReservation } from './use-cases/SubmitReservation'

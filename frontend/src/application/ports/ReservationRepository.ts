@@ -16,4 +16,5 @@ export interface ReservationRepository {
     id: string,
     status: ReservationStatus,
   ): Promise<ReservationRecord>
+  delete(accessToken: string, id: string): Promise<void>
 }

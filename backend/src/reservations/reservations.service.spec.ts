@@ -1,4 +1,8 @@
-import { BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import {
@@ -103,5 +107,43 @@ describe('ReservationsService', () => {
     expect(todayInBusinessTz(new Date('2027-01-06T02:00:00Z'))).toBe(
       '2027-01-05',
     );
+  });
+
+  describe('remove', () => {
+    const deleteMany = vi.fn();
+    const findUnique = vi.fn();
+    const removable = new ReservationsService({
+      reservation: { deleteMany, findUnique },
+    } as unknown as PrismaService);
+
+    beforeEach(() => {
+      deleteMany.mockReset();
+      findUnique.mockReset();
+    });
+
+    it('elimina solo si está Pendiente o Cancelado', async () => {
+      deleteMany.mockResolvedValue({ count: 1 });
+      await removable.remove('id-1');
+      expect(deleteMany).toHaveBeenCalledWith({
+        where: { id: 'id-1', status: { in: ['PENDING', 'CANCELLED'] } },
+      });
+      expect(findUnique).not.toHaveBeenCalled();
+    });
+
+    it('rechaza pedidos abonados o pagados', async () => {
+      deleteMany.mockResolvedValue({ count: 0 });
+      findUnique.mockResolvedValue({ id: 'id-1' });
+      await expect(removable.remove('id-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
+
+    it('responde 404 si no existe', async () => {
+      deleteMany.mockResolvedValue({ count: 0 });
+      findUnique.mockResolvedValue(null);
+      await expect(removable.remove('id-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
   });
 });

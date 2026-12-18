@@ -31,6 +31,7 @@ const repository = () => ({
   list: vi.fn(),
   updateStatus: vi.fn(),
   updateAmountPaid: vi.fn(),
+  delete: vi.fn(),
   create: vi.fn().mockResolvedValue({ id: 'r1' }),
 })
 

@@ -41,4 +41,11 @@ export class ApiReservationRepository implements ReservationRepository {
       accessToken,
     })
   }
+
+  async delete(accessToken: string, id: string) {
+    await this.http.request<null>(`/reservations/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      accessToken,
+    })
+  }
 }

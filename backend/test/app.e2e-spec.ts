@@ -161,5 +161,28 @@ describe('API (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ amountPaid: 999_999 })
       .expect(400);
+
+    // Abonado: no se puede eliminar.
+    await request(app.getHttpServer())
+      .delete(`/api/reservations/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(409);
+
+    await request(app.getHttpServer())
+      .patch(`/api/reservations/${id}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'cancelled' })
+      .expect(200);
+    await request(app.getHttpServer())
+      .delete(`/api/reservations/${id}`)
+      .expect(401);
+    await request(app.getHttpServer())
+      .delete(`/api/reservations/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(204);
+    await request(app.getHttpServer())
+      .delete(`/api/reservations/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(404);
   });
 });
